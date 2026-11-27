@@ -17,14 +17,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.util.Base64;
 import java.util.List;
-import java.util.UUID;
 
 @Controller
 @RequestMapping("/admin")
@@ -79,13 +74,25 @@ public class AdminController {
                                 @RequestParam(value = "timePersonalizado", required = false) String timePersonalizado,
                                 @RequestParam(value = "fileImagem", required = false) MultipartFile fileImagem) {
 
+        // Evita TransientPropertyValueException quando campos opcionais vêm vazios ("Sem Selo", etc.)
+        if (produto.getCategoria() != null && produto.getCategoria().getId() == null) {
+            produto.setCategoria(null);
+        }
+        if (produto.getTime() != null && produto.getTime().getId() == null) {
+            produto.setTime(null);
+        }
+        if (produto.getSelo() != null && produto.getSelo().getId() == null) {
+            produto.setSelo(null);
+        }
+
+        // Preserva a imagem já salva no banco caso esteja editando e não envie nova foto
         if (produto.getId() != null && (fileImagem == null || fileImagem.isEmpty())) {
             produtoRepository.findById(produto.getId()).ifPresent(prodExistente -> {
                 produto.setImagemUrl(prodExistente.getImagemUrl());
             });
         }
 
-        if (timePersonalizado != null && !timePersonalizado.isBlank()){
+        if (timePersonalizado != null && !timePersonalizado.isBlank()) {
             Time timeNovo = new Time();
             timeNovo.setNome(timePersonalizado);
             timeNovo.setIsRetro(false);
@@ -106,21 +113,15 @@ public class AdminController {
             produto.setAtivo(true);
         }
 
+        // Converte a imagem para Base64 e salva direto no banco de dados
         if (fileImagem != null && !fileImagem.isEmpty()) {
             try {
-                String diretorioUpload = "uploads/";
-                File pasta = new File(diretorioUpload);
-                if (!pasta.exists()) {
-                    pasta.mkdirs();
+                String contentType = fileImagem.getContentType();
+                if (contentType == null) {
+                    contentType = "image/jpeg";
                 }
-
-                String nomeArquivo = UUID.randomUUID().toString() + "_" + fileImagem.getOriginalFilename();
-                Path caminhoCompleto = Paths.get(diretorioUpload + nomeArquivo);
-
-                Files.copy(fileImagem.getInputStream(), caminhoCompleto, StandardCopyOption.REPLACE_EXISTING);
-
-                produto.setImagemUrl("/uploads/" + nomeArquivo);
-
+                String base64 = Base64.getEncoder().encodeToString(fileImagem.getBytes());
+                produto.setImagemUrl("data:" + contentType + ";base64," + base64);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -198,21 +199,15 @@ public class AdminController {
             promocao.getProdutos().clear();
         }
 
+        // Converte o banner para Base64 e salva direto no banco de dados
         if (fileBanner != null && !fileBanner.isEmpty()) {
             try {
-                String diretorioUpload = "uploads/";
-                File pasta = new File(diretorioUpload);
-                if (!pasta.exists()) {
-                    pasta.mkdirs();
+                String contentType = fileBanner.getContentType();
+                if (contentType == null) {
+                    contentType = "image/jpeg";
                 }
-
-                String nomeArquivo = "promo_" + UUID.randomUUID().toString() + "_" + fileBanner.getOriginalFilename();
-                Path caminhoCompleto = Paths.get(diretorioUpload + nomeArquivo);
-
-                Files.copy(fileBanner.getInputStream(), caminhoCompleto, StandardCopyOption.REPLACE_EXISTING);
-
-                promocao.setImagemUrl("/uploads/" + nomeArquivo);
-
+                String base64 = Base64.getEncoder().encodeToString(fileBanner.getBytes());
+                promocao.setImagemUrl("data:" + contentType + ";base64," + base64);
             } catch (IOException e) {
                 e.printStackTrace();
             }

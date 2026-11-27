@@ -32,7 +32,7 @@ public class HomeController {
     @Autowired
     private PromocaoRepository promocaoRepository;
 
-    @GetMapping("/")
+    @GetMapping({"/", "/home"})
     public String index(@RequestParam(value = "categoriaId", required = false) Integer categoriaId,
                         @RequestParam(value = "promocaoId", required = false) Integer promocaoId,
                         @RequestParam(value = "busca", required = false) String busca,
@@ -51,6 +51,9 @@ public class HomeController {
                 ? promocoesAtivas.get(promocoesAtivas.size() - 1)
                 : null;
         model.addAttribute("promocaoDestaque", promocaoDestaque);
+
+        // Evita IllegalStateException caso o template referencie 'novaPromocao'
+        model.addAttribute("novaPromocao", new Promocao());
 
         // Filtragem dos Produtos
         if (busca != null && !busca.isBlank()) {

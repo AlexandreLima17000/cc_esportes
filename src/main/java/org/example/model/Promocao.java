@@ -18,7 +18,8 @@ public class Promocao {
     @Column(length = 255)
     private String subtitulo;
 
-    @Column(name = "imagem_url")
+    @Lob
+    @Column(name = "imagem_url", columnDefinition = "LONGTEXT")
     private String imagemUrl;
 
     @Column(name = "cupom_codigo", length = 50)
