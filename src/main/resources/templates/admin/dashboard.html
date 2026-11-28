@@ -10,7 +10,7 @@
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
 
 <!-- HEADER / TOPBAR -->
-<header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-4 sticky top-0 z-50 flex justify-between items-center">
+<header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-4 sticky top-0 z-40 flex justify-between items-center">
     <div class="flex items-center gap-3">
         <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="C&C ESPORTE" class="h-10 w-auto object-contain">
         <div>
@@ -35,35 +35,30 @@
         <form th:action="@{/admin/promocoes/salvar}" th:object="${novaPromocao}" method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-800 pb-6">
             <input type="hidden" th:field="*{id}">
 
-            <!-- Título da Oferta -->
             <div>
                 <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Título da Promoção</label>
                 <input type="text" th:field="*{titulo}" placeholder="Ex: BLACK FRIDAY - 40% OFF" required
                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
             </div>
 
-            <!-- Cupom de Desconto -->
             <div>
                 <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Cupom de Desconto (Opcional)</label>
                 <input type="text" th:field="*{cupomCodigo}" placeholder="Ex: MANTO10"
                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
             </div>
 
-            <!-- Imagem do Banner -->
             <div>
                 <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Imagem do Banner Promocional</label>
                 <input type="file" name="fileBanner" accept="image/*"
                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-black">
             </div>
 
-            <!-- Subtítulo / Descrição Curta -->
             <div>
                 <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Subtítulo / Descrição</label>
                 <input type="text" th:field="*{subtitulo}" placeholder="Ex: Válido para mantos selecionados Thai 1.1"
                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
             </div>
 
-            <!-- Seleção de Mantos em Promoção -->
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Selecione os Mantos Participantes da Oferta</label>
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3 max-h-40 overflow-y-auto">
@@ -76,7 +71,6 @@
                 </div>
             </div>
 
-            <!-- Botão Salvar Promoção -->
             <div class="md:col-span-2 flex justify-end gap-3">
                 <a th:if="${novaPromocao.id != null}" href="/admin" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider transition">
                     Cancelar Edição
@@ -146,22 +140,20 @@
         </div>
     </div>
 
-    <!-- 2. PAINEL PRINCIPAL: FORMULÁRIO DE MANTO & TABELA DE CATÁLOGO -->
+    <!-- 2. PAINEL PRINCIPAL: FORMULÁRIO DE NOVO MANTO & TABELA DE CATÁLOGO -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-        <!-- FORMULÁRIO DE PRODUTO -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+        <!-- FORMULÁRIO LATERAL: CADASTRAR NOVO MANTO -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 self-start">
             <h3 class="text-lg font-black text-slate-100 flex items-center gap-2 uppercase tracking-wide">
                 <i class="fa-solid fa-shirt text-amber-500"></i>
-                <span th:text="${novoProduto.id != null ? 'Editar Manto' : 'Cadastrar Manto'}"></span>
+                <span>Cadastrar Manto</span>
             </h3>
 
             <form th:action="@{/admin/produtos/salvar}" th:object="${novoProduto}" method="post" enctype="multipart/form-data" class="space-y-4">
-                <input type="hidden" th:field="*{id}">
-
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nome da Camisa</label>
-                    <input type="text" th:field="*{nome}" placeholder="Ex: Camisa São Paulo I 2026/27" required
+                    <input type="text" th:field="*{nome}" placeholder="Ex: Camisa São Paulo I 2026" required
                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
                 </div>
 
@@ -191,7 +183,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Categoria</label>
-                        <select id="selectCategoria" th:field="*{categoria.id}" onchange="filtrarTimesPorCategoria()" required
+                        <select id="selectCategoria" th:field="*{categoria.id}" onchange="filtrarCascata('novo')" required
                                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
                             <option value="">Selecione a Categoria...</option>
                             <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nome}"></option>
@@ -211,12 +203,11 @@
                     </div>
                 </div>
 
-                <!-- CASCATA 2: TEMPORADA DINÂMICA POR CATEGORIA + SELO -->
+                <!-- CASCATA 2: TEMPORADA + SELO -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Temporada</label>
                         <select id="selectTemporada" th:field="*{temporada}"
-                                th:attr="data-valor-atual=${novoProduto.temporada}"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
                             <option value="">Selecione a Categoria antes...</option>
                         </select>
@@ -230,26 +221,71 @@
                     </div>
                 </div>
 
-                <div class="flex gap-2">
-                    <a th:if="${novoProduto.id != null}" href="/admin" class="w-1/3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl text-xs uppercase tracking-wider text-center transition">
-                        Cancelar
-                    </a>
-                    <button type="submit" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider transition">
-                        <span th:text="${novoProduto.id != null ? 'Atualizar Manto' : '+ Salvar Manto'}"></span>
-                    </button>
+                <!-- TIPO DE UNIFORME -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uniforme</label>
+                    <select th:field="*{tipoUniforme}" required
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="">Selecione o Uniforme...</option>
+                        <option value="Uniforme 1">Uniforme 1 (Titular)</option>
+                        <option value="Uniforme 2">Uniforme 2 (Reserva)</option>
+                        <option value="Uniforme 3">Uniforme 3 (Alternativo)</option>
+                        <option value="Uniforme Especial">Uniforme Especial / Comemorativo</option>
+                    </select>
                 </div>
+
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider transition">
+                    + Salvar Manto
+                </button>
             </form>
         </div>
 
-        <!-- TABELA DE PRODUTOS CADASTRADOS -->
+        <!-- TABELA DE PRODUTOS CADASTRADOS (ORGANIZADA POR CATEGORIA + BUSCA + UNIFORME) -->
         <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 overflow-hidden">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 border-b border-slate-800 pb-4">
                 <h3 class="text-lg font-black text-slate-100 flex items-center gap-2 uppercase tracking-wide">
                     <i class="fa-solid fa-list-check text-amber-500"></i> Mantos no Catálogo
                 </h3>
-                <span th:text="${produtos.size() + ' Cadastrados'}" class="bg-slate-800 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-700"></span>
+                <span id="contadorMantosVisiveis" th:text="${produtos.size() + ' Cadastrados'}"
+                      class="bg-slate-800 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-700 self-start sm:self-auto"></span>
             </div>
 
+            <!-- ABAS DE CATEGORIAS -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="selecionarAbaCategoria('TODAS', this)"
+                        class="aba-categoria bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] uppercase tracking-wider transition">
+                    Todas (<span th:text="${produtos.size()}"></span>)
+                </button>
+                <button type="button" th:each="cat : ${categorias}"
+                        th:attr="data-cat-nome=${cat.nome}"
+                        onclick="selecionarAbaCategoria(this.getAttribute('data-cat-nome'), this)"
+                        class="aba-categoria bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 font-bold px-3 py-1.5 rounded-xl text-[11px] uppercase tracking-wider transition">
+                    <span th:text="${cat.nome}"></span>
+                </button>
+            </div>
+
+            <!-- BARRA DE BUSCA RÁPIDA E FILTRO POR UNIFORME -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                <div class="sm:col-span-2 relative">
+                    <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="inputBuscaManto" onkeyup="filtrarTabelaMantos()"
+                           placeholder="Buscar por time, nome da camisa ou temporada..."
+                           class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <select id="filtroUniformeTabela" onchange="filtrarTabelaMantos()"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="">Todos os Uniformes</option>
+                        <option value="Uniforme 1">Uniforme 1</option>
+                        <option value="Uniforme 2">Uniforme 2</option>
+                        <option value="Uniforme 3">Uniforme 3</option>
+                        <option value="Uniforme Especial">Uniforme Especial</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- TABELA -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
@@ -263,8 +299,12 @@
                         <th class="py-3 px-3 text-center">Ações</th>
                     </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-800/60">
-                    <tr th:each="prod : ${produtos}" class="hover:bg-slate-950/40 transition">
+                    <tbody id="tabelaMantosBody" class="divide-y divide-slate-800/60">
+                    <tr th:each="prod : ${produtos}"
+                        th:attr="data-categoria=${prod.categoria != null ? prod.categoria.nome : ''},
+                                 data-uniforme=${prod.tipoUniforme != null ? prod.tipoUniforme : ''},
+                                 data-busca=${(prod.nome != null ? prod.nome : '') + ' ' + (prod.temporada != null ? prod.temporada : '') + ' ' + (prod.time != null ? prod.time.nome : '')}"
+                        class="linha-manto hover:bg-slate-950/40 transition">
                         <td class="py-3 px-3">
                             <img th:src="${prod != null and prod.imagemUrl != null ? prod.imagemUrl : '/images/logo.png'}"
                                  alt="Foto"
@@ -272,7 +312,12 @@
                         </td>
                         <td class="py-3 px-3">
                             <span class="font-bold text-slate-100 block" th:text="${prod.nome}"></span>
-                            <span class="text-[10px] text-amber-500 font-semibold" th:text="${prod.qualidade}"></span>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span class="text-[10px] text-amber-500 font-semibold" th:text="${prod.qualidade}"></span>
+                                <span th:if="${prod.tipoUniforme != null and !prod.tipoUniforme.isBlank()}"
+                                      class="text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-1.5 py-0.5 rounded font-bold"
+                                      th:text="${prod.tipoUniforme}"></span>
+                            </div>
                         </td>
                         <td class="py-3 px-3">
                             <span class="bg-amber-500/10 text-amber-400 text-[10px] font-semibold px-2 py-0.5 rounded border border-amber-500/20" th:text="${prod.modelo}"></span>
@@ -284,13 +329,18 @@
                         <td class="py-3 px-3 font-black text-amber-400" th:text="${'R$ ' + #numbers.formatDecimal(prod.precoAPartir, 1, 'POINT', 2, 'COMMA')}"></td>
                         <td class="py-3 px-3 text-center">
                             <div class="flex justify-center items-center gap-2">
-                                <a th:href="@{'/admin/produtos/editar/' + ${prod.id}}" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg transition">
+                                <a th:href="@{'/admin/produtos/editar/' + ${prod.id}}" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg transition" title="Editar">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
-                                <a th:href="@{'/admin/produtos/excluir/' + ${prod.id}}" onclick="return confirm('Tem certeza que deseja excluir este manto?')" class="p-1.5 bg-slate-800 hover:bg-rose-900/40 text-rose-500 rounded-lg transition">
+                                <a th:href="@{'/admin/produtos/excluir/' + ${prod.id}}" onclick="return confirm('Tem certeza que deseja excluir este manto?')" class="p-1.5 bg-slate-800 hover:bg-rose-900/40 text-rose-500 rounded-lg transition" title="Excluir">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </a>
                             </div>
+                        </td>
+                    </tr>
+                    <tr id="linhaSemResultados" class="hidden">
+                        <td colspan="7" class="py-8 text-center text-slate-500">
+                            Nenhum manto encontrado com esse filtro.
                         </td>
                     </tr>
                     </tbody>
@@ -302,18 +352,140 @@
 
 </main>
 
-<!-- SCRIPT DE FILTRO EM CASCATA (CATEGORIA -> EQUIPE/TIME E TEMPORADA) -->
+<!-- ========================================================================= -->
+<!-- 3. MODAL FLUTUANTE DE EDIÇÃO DE MANTO (ABRE CENTRALIZADO AO EDITAR)      -->
+<!-- ========================================================================= -->
+<div th:if="${produtoEditando != null}"
+     class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl w-full max-w-xl p-6 shadow-2xl space-y-5 relative animate-fade-in my-8">
+
+        <!-- Cabeçalho do Modal -->
+        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+                <img th:src="${produtoEditando.imagemUrl != null ? produtoEditando.imagemUrl : '/images/logo.png'}"
+                     alt="Manto"
+                     class="w-12 h-12 object-cover rounded-xl border border-slate-700">
+                <div>
+                    <h3 class="text-lg font-black text-slate-100 uppercase tracking-wide flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-amber-500"></i> Editar Manto
+                    </h3>
+                    <p class="text-[11px] text-slate-400" th:text="${produtoEditando.nome}"></p>
+                </div>
+            </div>
+            <a href="/admin" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition" title="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </a>
+        </div>
+
+        <!-- Formulário de Edição dentro do Modal -->
+        <form th:action="@{/admin/produtos/salvar}" th:object="${produtoEditando}" method="post" enctype="multipart/form-data" class="space-y-4">
+            <input type="hidden" th:field="*{id}">
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nome da Camisa</label>
+                <input type="text" th:field="*{nome}" required
+                       class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Preço (R$)</label>
+                    <input type="number" step="0.01" th:field="*{precoAPartir}" required
+                           class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Modelo / Versão</label>
+                    <select th:field="*{modelo}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="Torcedor">Torcedor</option>
+                        <option value="Jogador">Jogador</option>
+                        <option value="Retrô">Retrô</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Trocar Imagem do Manto (Opcional)</label>
+                <input type="file" name="fileImagem" accept="image/*"
+                       class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-black">
+            </div>
+
+            <!-- CASCATA MODAL: CATEGORIA -> EQUIPE / TIME -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Categoria</label>
+                    <select id="editSelectCategoria" th:field="*{categoria.id}" onchange="filtrarCascata('edit')" required
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="">Selecione a Categoria...</option>
+                        <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nome}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Equipe / Time</label>
+                    <select id="editSelectTime" th:field="*{time.id}"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="">Selecione a Categoria antes...</option>
+                        <option th:each="t : ${times}"
+                                th:value="${t.id}"
+                                th:text="${t.nome}"
+                                th:attr="data-categoria-id=${t.liga != null and t.liga.categoriaPrincipal != null ? t.liga.categoriaPrincipal.id : ''}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- CASCATA MODAL: TEMPORADA + SELO -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Temporada</label>
+                    <select id="editSelectTemporada" th:field="*{temporada}"
+                            th:attr="data-valor-atual=${produtoEditando.temporada}"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="">Selecione a Categoria antes...</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Selo / Destaque</label>
+                    <select th:field="*{selo.id}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="">Sem Selo</option>
+                        <option th:each="s : ${selos}" th:value="${s.id}" th:text="${s.nome}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- TIPO DE UNIFORME -->
+            <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uniforme</label>
+                <select th:field="*{tipoUniforme}" required
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                    <option value="">Selecione o Uniforme...</option>
+                    <option value="Uniforme 1">Uniforme 1 (Titular)</option>
+                    <option value="Uniforme 2">Uniforme 2 (Reserva)</option>
+                    <option value="Uniforme 3">Uniforme 3 (Alternativo)</option>
+                    <option value="Uniforme Especial">Uniforme Especial / Comemorativo</option>
+                </select>
+            </div>
+
+            <!-- Botões do Modal -->
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+                <a href="/admin" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition">
+                    Cancelar
+                </a>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-amber-500/10">
+                    Salvar Alterações
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SCRIPTS DE CASCATA (CADASTRO + MODAL EDIÇÃO) E FILTRO/ABAS DA TABELA -->
 <script>
     const todasOpcoesTimes = [];
 
     document.addEventListener('DOMContentLoaded', () => {
-        const selectTime = document.getElementById('selectTime');
-        const selectTemporada = document.getElementById('selectTemporada');
-
-        const timeSelecionadoInicial = selectTime.value;
-        const temporadaSelecionadaInicial = selectTemporada.getAttribute('data-valor-atual') || selectTemporada.value;
-
-        Array.from(selectTime.options).forEach((opt, idx) => {
+        const selectTimeNovo = document.getElementById('selectTime');
+        Array.from(selectTimeNovo.options).forEach((opt, idx) => {
             if (idx > 0) {
                 todasOpcoesTimes.push({
                     value: opt.value,
@@ -323,16 +495,34 @@
             }
         });
 
-        filtrarTimesPorCategoria(timeSelecionadoInicial, temporadaSelecionadaInicial);
+        // Inicializa cascata do formulário de novo cadastro
+        filtrarCascata('novo');
+
+        // Se o modal de edição estiver aberto na tela, inicializa a cascata dele preservando os dados
+        const editSelectTime = document.getElementById('editSelectTime');
+        const editSelectTemp = document.getElementById('editSelectTemporada');
+        if (editSelectTime && editSelectTemp) {
+            const timeSalvo = editSelectTime.value;
+            const tempSalva = editSelectTemp.getAttribute('data-valor-atual') || '';
+            filtrarCascata('edit', timeSalvo, tempSalva);
+        }
     });
 
-    function filtrarTimesPorCategoria(valorTimeManter = "", valorTemporadaManter = "") {
-        const selectCategoria = document.getElementById('selectCategoria');
-        const selectTime = document.getElementById('selectTime');
+    function filtrarCascata(prefixo, valorTimeManter = "", valorTemporadaManter = "") {
+        const idCat = prefixo === 'edit' ? 'editSelectCategoria' : 'selectCategoria';
+        const idTime = prefixo === 'edit' ? 'editSelectTime' : 'selectTime';
+        const idTemp = prefixo === 'edit' ? 'editSelectTemporada' : 'selectTemporada';
+
+        const selectCategoria = document.getElementById(idCat);
+        const selectTime = document.getElementById(idTime);
+        const selectTemporada = document.getElementById(idTemp);
+
+        if (!selectCategoria || !selectTime || !selectTemporada) return;
+
         const categoriaId = selectCategoria.value;
         const nomeCategoria = selectCategoria.options[selectCategoria.selectedIndex]?.text.toLowerCase() || "";
 
-        // 1. Atualiza o select de Equipe / Time
+        // 1. Atualiza Equipe / Time
         selectTime.innerHTML = '';
         const opcaoPadraoTime = document.createElement('option');
         opcaoPadraoTime.value = '';
@@ -353,14 +543,8 @@
             });
         }
 
-        // 2. Atualiza o select de Temporada conforme a Categoria
-        atualizarTemporadas(categoriaId, nomeCategoria, valorTemporadaManter);
-    }
-
-    function atualizarTemporadas(categoriaId, nomeCategoria, valorTemporadaManter = "") {
-        const selectTemporada = document.getElementById('selectTemporada');
+        // 2. Atualiza Temporada
         selectTemporada.innerHTML = '';
-
         const opcaoPadraoTemp = document.createElement('option');
         opcaoPadraoTemp.value = '';
         opcaoPadraoTemp.textContent = categoriaId ? 'Selecione a Temporada...' : 'Selecione a Categoria antes...';
@@ -372,13 +556,10 @@
         const textoLimpo = nomeCategoria.trim().toLowerCase();
 
         if (categoriaId === '2' || textoLimpo.includes('internaciona')) {
-            // Calendário europeu (Internacionais)
             listaTemporadas = ['2029/30', '2028/29', '2027/28', '2026/27', '2025/26'];
         } else if (categoriaId === '4' || textoLimpo.includes('retrô') || textoLimpo.includes('retro')) {
-            // Épocas clássicas (Retrô)
             listaTemporadas = ['Retrô Classic', 'Anos 2000', 'Anos 90', 'Anos 80'];
         } else {
-            // Calendário anual (Nacionais e Seleções)
             listaTemporadas = ['2029', '2028', '2027', '2026', '2025'];
         }
 
@@ -392,13 +573,63 @@
             selectTemporada.appendChild(opt);
         });
 
-        // Garante que uma temporada antiga já salva no banco não suma ao editar
         if (valorTemporadaManter && !listaTemporadas.includes(valorTemporadaManter)) {
             const optExtra = document.createElement('option');
             optExtra.value = valorTemporadaManter;
             optExtra.textContent = valorTemporadaManter;
             optExtra.selected = true;
             selectTemporada.appendChild(optExtra);
+        }
+    }
+
+    // --- FILTRO E ABAS DA TABELA DE MANTOS NO CATÁLOGO ---
+    let categoriaAbaAtiva = 'TODAS';
+
+    function selecionarAbaCategoria(categoria, botaoClicado) {
+        categoriaAbaAtiva = categoria;
+
+        document.querySelectorAll('.aba-categoria').forEach(btn => {
+            btn.classList.remove('bg-amber-500', 'text-slate-950', 'font-black');
+            btn.classList.add('bg-slate-950', 'text-slate-300', 'border', 'border-slate-800', 'font-bold');
+        });
+
+        botaoClicado.classList.remove('bg-slate-950', 'text-slate-300', 'border', 'border-slate-800', 'font-bold');
+        botaoClicado.classList.add('bg-amber-500', 'text-slate-950', 'font-black');
+
+        filtrarTabelaMantos();
+    }
+
+    function filtrarTabelaMantos() {
+        const termoBusca = (document.getElementById('inputBuscaManto')?.value || '').toLowerCase().trim();
+        const uniformeSelecionado = document.getElementById('filtroUniformeTabela')?.value || '';
+        const linhas = document.querySelectorAll('.linha-manto');
+        let visiveis = 0;
+
+        linhas.forEach(linha => {
+            const catLinha = linha.getAttribute('data-categoria') || '';
+            const uniLinha = linha.getAttribute('data-uniforme') || '';
+            const textoBuscaLinha = (linha.getAttribute('data-busca') || '').toLowerCase();
+
+            const bateCategoria = (categoriaAbaAtiva === 'TODAS') || (catLinha === categoriaAbaAtiva);
+            const bateUniforme = !uniformeSelecionado || (uniLinha === uniformeSelecionado);
+            const bateTexto = !termoBusca || textoBuscaLinha.includes(termoBusca);
+
+            if (bateCategoria && bateUniforme && bateTexto) {
+                linha.classList.remove('hidden');
+                visiveis++;
+            } else {
+                linha.classList.add('hidden');
+            }
+        });
+
+        const contador = document.getElementById('contadorMantosVisiveis');
+        if (contador) {
+            contador.textContent = visiveis + (visiveis === 1 ? ' Exibido' : ' Exibidos');
+        }
+
+        const linhaVazia = document.getElementById('linhaSemResultados');
+        if (linhaVazia) {
+            linhaVazia.classList.toggle('hidden', visiveis > 0);
         }
     }
 </script>

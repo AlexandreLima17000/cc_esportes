@@ -161,6 +161,12 @@ public class AdminController {
         if (produto.getTime() == null) produto.setTime(new Time());
         if (produto.getSelo() == null) produto.setSelo(new Selo());
 
+        // Mantém o formulário lateral limpo para novos cadastros
+        Produto produtoFormVazio = new Produto();
+        produtoFormVazio.setCategoria(new Categoria());
+        produtoFormVazio.setTime(new Time());
+        produtoFormVazio.setSelo(new Selo());
+
         model.addAttribute("produtos", produtoRepository.findAllComRelacionamentos());
         model.addAttribute("categorias", categoriaRepository.findAll());
         model.addAttribute("times", timeRepository.findAll());
@@ -168,7 +174,8 @@ public class AdminController {
         model.addAttribute("selos", seloRepository.findAll());
         model.addAttribute("promocoes", promocaoRepository.findAll());
 
-        model.addAttribute("novoProduto", produto);
+        model.addAttribute("novoProduto", produtoFormVazio);
+        model.addAttribute("produtoEditando", produto); // Abre o modal flutuante
         model.addAttribute("novaCategoria", new Categoria());
         model.addAttribute("categoria", new Categoria());
         model.addAttribute("novoTime", new Time());
@@ -178,7 +185,6 @@ public class AdminController {
 
         return "admin/dashboard";
     }
-
     // --- GESTÃO DE PROMOÇÕES E BANNERS ---
 
     @PostMapping("/promocoes/salvar")

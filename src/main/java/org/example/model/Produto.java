@@ -49,6 +49,9 @@ public class Produto {
     @JoinColumn(name = "time_id")
     private Time time;
 
+    @Column(name = "tipo_uniforme", length = 50)
+    private String tipoUniforme;
+
     public Produto() {}
 
     // Getters e Setters
@@ -86,4 +89,7 @@ public class Produto {
 
     public String getModelo() { return modelo; }
     public void setModelo(String modelo) { this.modelo = modelo; }
+
+    public String getTipoUniforme() { return tipoUniforme; }
+    public void setTipoUniforme(String tipoUniforme) { this.tipoUniforme = tipoUniforme; }
 }
