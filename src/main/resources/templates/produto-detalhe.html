@@ -167,10 +167,10 @@
         </div>
     </div>
 
-    <!-- INFORMAÇÕES TÉCNICAS E TABELA DE MEDIDAS -->
-    <div id="tabelaMedidas" class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-3xl p-6">
-        <div class="space-y-3">
-            <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Especificações do Manto</h3>
+    <!-- INFORMAÇÕES TÉCNICAS, OBSERVAÇÕES E TABELA DE MEDIDAS -->
+    <div id="tabelaMedidas" class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <div class="lg:col-span-5 space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Especificações e Observações</h3>
             <ul class="text-xs text-slate-300 space-y-2">
                 <li><strong class="text-slate-100">Composição:</strong> 100% Poliéster respirável</li>
                 <li><strong class="text-slate-100">Qualidade:</strong> Padrão Tailandês 1.1 Importado</li>
@@ -180,25 +180,98 @@
                 </li>
                 <li><strong class="text-slate-100">Manga:</strong> Curta</li>
             </ul>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-[11px] text-slate-400">
+                <p class="text-amber-400 font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Observações Importantes:
+                </p>
+                <p>• Medidas aproximadas, podendo ocorrer variação de até <strong class="text-slate-200">2 cm</strong>.</p>
+                <p>• A versão <strong class="text-slate-200">Jogador</strong> possui corte mais justo (slim); se preferir mais folgada, recomendamos escolher 1 tamanho acima.</p>
+                <p>• Camisas personalizadas (nome/número) não possuem troca por escolha de tamanho.</p>
+            </div>
         </div>
 
-        <div class="space-y-3">
-            <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Dimensões Aproximadas (Altura x Largura)</h3>
-            <div class="overflow-hidden rounded-xl border border-slate-800">
+        <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Tabela de Medidas Aproximadas</h3>
+                <!-- Abas de Modelagem -->
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
+                    <button type="button" onclick="trocarTabelaMedidas('torcedor', this)"
+                            class="tab-medida bg-amber-500 text-slate-950 font-black text-[10px] uppercase px-2.5 py-1 rounded-lg transition">
+                        Torcedor
+                    </button>
+                    <button type="button" onclick="trocarTabelaMedidas('jogador', this)"
+                            class="tab-medida text-slate-400 hover:text-white font-bold text-[10px] uppercase px-2.5 py-1 rounded-lg transition">
+                        Jogador
+                    </button>
+                    <button type="button" onclick="trocarTabelaMedidas('feminina', this)"
+                            class="tab-medida text-slate-400 hover:text-white font-bold text-[10px] uppercase px-2.5 py-1 rounded-lg transition">
+                        Feminina
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABELA: MASCULINO TORCEDOR -->
+            <div id="medidas-torcedor" class="grupo-medidas overflow-x-auto rounded-xl border border-slate-800">
                 <table class="w-full text-xs text-left">
                     <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                     <tr>
-                        <th class="py-2 px-3">Tamanho</th>
-                        <th class="py-2 px-3">Altura</th>
-                        <th class="py-2 px-3">Largura</th>
+                        <th class="py-2.5 px-3">Tamanho</th>
+                        <th class="py-2.5 px-3">Comprimento</th>
+                        <th class="py-2.5 px-3">Largura</th>
+                        <th class="py-2.5 px-3">Altura Indicada</th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-800 text-slate-300">
-                    <tr><td class="py-2 px-3 font-bold">P</td><td class="py-2 px-3">69 - 71 cm</td><td class="py-2 px-3">51 - 53 cm</td></tr>
-                    <tr><td class="py-2 px-3 font-bold">M</td><td class="py-2 px-3">71 - 73 cm</td><td class="py-2 px-3">53 - 55 cm</td></tr>
-                    <tr><td class="py-2 px-3 font-bold">G</td><td class="py-2 px-3">73 - 75 cm</td><td class="py-2 px-3">55 - 57 cm</td></tr>
-                    <tr><td class="py-2 px-3 font-bold">GG</td><td class="py-2 px-3">75 - 78 cm</td><td class="py-2 px-3">58 - 60 cm</td></tr>
-                    <tr><td class="py-2 px-3 font-bold">EGG</td><td class="py-2 px-3">78 - 81 cm</td><td class="py-2 px-3">60 - 63 cm</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">P (S)</td><td class="py-2 px-3">69 - 71 cm</td><td class="py-2 px-3">53 - 55 cm</td><td class="py-2 px-3">1,62 - 1,70 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">M (M)</td><td class="py-2 px-3">71 - 73 cm</td><td class="py-2 px-3">55 - 57 cm</td><td class="py-2 px-3">1,70 - 1,76 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">G (L)</td><td class="py-2 px-3">73 - 75 cm</td><td class="py-2 px-3">57 - 58 cm</td><td class="py-2 px-3">1,76 - 1,82 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">GG (XL)</td><td class="py-2 px-3">75 - 78 cm</td><td class="py-2 px-3">58 - 60 cm</td><td class="py-2 px-3">1,82 - 1,90 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">2XL</td><td class="py-2 px-3">78 - 81 cm</td><td class="py-2 px-3">60 - 62 cm</td><td class="py-2 px-3">1,90 - 1,95 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">3XL</td><td class="py-2 px-3">81 - 83 cm</td><td class="py-2 px-3">62 - 64 cm</td><td class="py-2 px-3">1,92 - 1,95 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">4XL</td><td class="py-2 px-3">83 - 85 cm</td><td class="py-2 px-3">64 - 65 cm</td><td class="py-2 px-3">1,97 - 2,00 m</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TABELA: MASCULINO JOGADOR -->
+            <div id="medidas-jogador" class="grupo-medidas hidden overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+                    <tr>
+                        <th class="py-2.5 px-3">Tamanho</th>
+                        <th class="py-2.5 px-3">Comprimento</th>
+                        <th class="py-2.5 px-3">Largura</th>
+                        <th class="py-2.5 px-3">Altura Indicada</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 text-slate-300">
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">P (S)</td><td class="py-2 px-3">67 - 69 cm</td><td class="py-2 px-3">49 - 51 cm</td><td class="py-2 px-3">1,62 - 1,70 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">M (M)</td><td class="py-2 px-3">69 - 71 cm</td><td class="py-2 px-3">51 - 53 cm</td><td class="py-2 px-3">1,70 - 1,75 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">G (L)</td><td class="py-2 px-3">71 - 73 cm</td><td class="py-2 px-3">53 - 55 cm</td><td class="py-2 px-3">1,75 - 1,80 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">GG (XL)</td><td class="py-2 px-3">73 - 76 cm</td><td class="py-2 px-3">55 - 57 cm</td><td class="py-2 px-3">1,80 - 1,85 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">2XL</td><td class="py-2 px-3">76 - 78 cm</td><td class="py-2 px-3">57 - 60 cm</td><td class="py-2 px-3">1,85 - 1,90 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">3XL</td><td class="py-2 px-3">78 - 79 cm</td><td class="py-2 px-3">60 - 63 cm</td><td class="py-2 px-3">1,90 - 1,95 m</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TABELA: FEMININA -->
+            <div id="medidas-feminina" class="grupo-medidas hidden overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+                    <tr>
+                        <th class="py-2.5 px-3">Tamanho</th>
+                        <th class="py-2.5 px-3">Comprimento</th>
+                        <th class="py-2.5 px-3">Largura</th>
+                        <th class="py-2.5 px-3">Altura Indicada</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 text-slate-300">
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">P (S)</td><td class="py-2 px-3">61 - 63 cm</td><td class="py-2 px-3">40 - 41 cm</td><td class="py-2 px-3">1,50 - 1,60 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">M (M)</td><td class="py-2 px-3">63 - 66 cm</td><td class="py-2 px-3">41 - 44 cm</td><td class="py-2 px-3">1,60 - 1,65 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">G (L)</td><td class="py-2 px-3">66 - 69 cm</td><td class="py-2 px-3">44 - 47 cm</td><td class="py-2 px-3">1,65 - 1,70 m</td></tr>
+                    <tr><td class="py-2 px-3 font-bold text-amber-400">GG (XL)</td><td class="py-2 px-3">69 - 71 cm</td><td class="py-2 px-3">47 - 50 cm</td><td class="py-2 px-3">1,70 - 1,75 m</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -284,6 +357,19 @@
 
     const WHATSAPP_LOJA = "5561996058827";
     let tamanhoEscolhido = "";
+
+    function trocarTabelaMedidas(tipo, botao) {
+        document.querySelectorAll('.grupo-medidas').forEach(el => el.classList.add('hidden'));
+        document.getElementById('medidas-' + tipo).classList.remove('hidden');
+
+        document.querySelectorAll('.tab-medida').forEach(btn => {
+            btn.classList.remove('bg-amber-500', 'text-slate-950', 'font-black');
+            btn.classList.add('text-slate-400', 'font-bold');
+        });
+
+        botao.classList.remove('text-slate-400', 'font-bold');
+        botao.classList.add('bg-amber-500', 'text-slate-950', 'font-black');
+    }
 
     function selecionarTamanho(tam, botao) {
         tamanhoEscolhido = tam;
@@ -421,7 +507,6 @@
 
         window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${encodeURIComponent(texto)}`, '_blank');
 
-        // Limpa a sacola após enviar o pedido
         localStorage.removeItem('cc_esporte_sacola');
         atualizarInterfaceCarrinho();
         fecharCarrinho();
