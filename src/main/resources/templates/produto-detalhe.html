@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${produto.nome + ' | C&C ESPORTE'}">Detalhes do Manto | C&C ESPORTE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- HEADER -->
+<header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur px-6 py-4 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <a href="/" class="flex items-center gap-3">
+            <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="C&C ESPORTE" class="h-10 w-auto object-contain">
+            <div>
+                <span class="text-lg font-black tracking-wider text-slate-100 uppercase block leading-none">C&C ESPORTE</span>
+                <span class="text-[10px] text-amber-500 font-bold uppercase tracking-widest">Mantos Thai 1.1</span>
+            </div>
+        </a>
+
+        <div class="flex items-center gap-3">
+            <a href="/" class="text-xs font-bold text-slate-300 hover:text-amber-400 px-3 py-2 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Voltar à Loja
+            </a>
+            <button type="button" onclick="abrirCarrinho()"
+                    class="relative bg-slate-800 hover:bg-slate-700 text-slate-100 px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold flex items-center gap-2 transition">
+                <i class="fa-solid fa-bag-shopping text-amber-500"></i>
+                <span>Sacola</span>
+                <span id="badgeCarrinho" class="bg-amber-500 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="max-w-7xl mx-auto w-full px-6 pt-6 text-[11px] text-slate-400 flex items-center gap-2">
+    <a href="/" class="hover:text-amber-400">Página Inicial</a>
+    <span>/</span>
+    <span th:if="${produto.categoria != null}" th:text="${produto.categoria.nome}" class="text-slate-300"></span>
+    <span th:if="${produto.categoria != null}">/</span>
+    <span th:text="${produto.nome}" class="text-amber-400 font-semibold"></span>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL DO PRODUTO -->
+<main class="max-w-7xl mx-auto w-full px-6 py-6 space-y-12 flex-1">
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl">
+
+        <!-- COLUNA ESQUERDA: FOTO DO MANTO -->
+        <div class="lg:col-span-6 flex flex-col items-center justify-center bg-slate-950 rounded-2xl border border-slate-800/80 p-6 relative">
+            <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+                <span th:if="${produto.selo != null}" th:text="${produto.selo.nome}"
+                      class="bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider"></span>
+                <span th:if="${produto.tipoUniforme != null and !produto.tipoUniforme.isBlank()}"
+                      th:text="${produto.tipoUniforme}"
+                      class="bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[10px] font-bold px-2.5 py-1 rounded-lg uppercase"></span>
+            </div>
+
+            <img th:src="${produto.imagemUrl != null ? produto.imagemUrl : '/images/logo.png'}"
+                 th:alt="${produto.nome}"
+                 class="w-full max-w-md max-h-[460px] object-contain rounded-xl transition duration-300 hover:scale-105">
+        </div>
+
+        <!-- COLUNA DIREITA: OPÇÕES DE COMPRA -->
+        <div class="lg:col-span-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+                <!-- Badges superiores -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[11px] font-bold px-2.5 py-0.5 rounded-md"
+                          th:text="${produto.modelo}"></span>
+                    <span class="bg-slate-800 text-slate-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-md"
+                          th:text="${produto.qualidade}"></span>
+                    <span th:if="${produto.temporada != null and !produto.temporada.isBlank()}"
+                          class="bg-slate-800 text-slate-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-md"
+                          th:text="${'Temporada ' + produto.temporada}"></span>
+                </div>
+
+                <!-- Título -->
+                <h1 class="text-2xl md:text-3xl font-black text-slate-100 leading-tight" th:text="${produto.nome}"></h1>
+
+                <!-- Preço -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-1">
+                    <div class="flex items-baseline gap-2">
+                        <span id="precoExibido"
+                              th:attr="data-preco-base=${produto.precoAPartir}"
+                              th:text="${'R$ ' + #numbers.formatDecimal(produto.precoAPartir, 1, 'POINT', 2, 'COMMA')}"
+                              class="text-3xl font-black text-amber-400"></span>
+                        <span class="text-xs text-slate-400">à vista no Pix</span>
+                    </div>
+                    <p class="text-[11px] text-emerald-400 font-semibold">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> Tecido tecnológico importado • Escudo bordado/silk de alta definição
+                    </p>
+                </div>
+
+                <!-- SELETOR DE TAMANHO -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-black uppercase tracking-wider text-slate-200">
+                            Tamanho: <span id="labelTamanhoSelecionado" class="text-amber-400">Selecione</span>
+                        </label>
+                        <button type="button" onclick="document.getElementById('tabelaMedidas').scrollIntoView({behavior: 'smooth'})"
+                                class="text-[11px] text-slate-400 hover:text-amber-400 underline">
+                            <i class="fa-solid fa-ruler-horizontal mr-1"></i> Tabela de medidas
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-2">
+                        <button type="button" onclick="selecionarTamanho('P', this)"
+                                class="btn-tamanho bg-slate-950 hover:border-amber-500 border border-slate-800 rounded-xl py-3 text-xs font-black text-slate-200 transition">P</button>
+                        <button type="button" onclick="selecionarTamanho('M', this)"
+                                class="btn-tamanho bg-slate-950 hover:border-amber-500 border border-slate-800 rounded-xl py-3 text-xs font-black text-slate-200 transition">M</button>
+                        <button type="button" onclick="selecionarTamanho('G', this)"
+                                class="btn-tamanho bg-slate-950 hover:border-amber-500 border border-slate-800 rounded-xl py-3 text-xs font-black text-slate-200 transition">G</button>
+                        <button type="button" onclick="selecionarTamanho('GG', this)"
+                                class="btn-tamanho bg-slate-950 hover:border-amber-500 border border-slate-800 rounded-xl py-3 text-xs font-black text-slate-200 transition">GG</button>
+                        <button type="button" onclick="selecionarTamanho('EGG', this)"
+                                class="btn-tamanho bg-slate-950 hover:border-amber-500 border border-slate-800 rounded-xl py-3 text-xs font-black text-slate-200 transition">EGG</button>
+                    </div>
+                    <p id="avisoTamanho" class="text-[11px] text-rose-400 font-semibold hidden">
+                        Por favor, escolha um tamanho antes de continuar.
+                    </p>
+                </div>
+
+                <!-- PERSONALIZAÇÃO OPCIONAL -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-200">
+                            <i class="fa-solid fa-pen-nib text-amber-500 mr-1"></i> Personalizar Manto <span class="text-slate-400 font-normal">(Opcional)</span>
+                        </span>
+                        <span class="text-[10px] text-amber-400 font-bold">+ R$ 25,00</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <input type="text" id="inputNomeCamisa" oninput="recalcularPreco()" maxlength="18"
+                                   placeholder="Nome nas costas (Ex: LUCAS)"
+                                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 uppercase outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <input type="text" id="inputNumeroCamisa" oninput="recalcularPreco()" maxlength="2"
+                                   placeholder="Nº (Ex: 7)"
+                                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 text-center outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÕES DE AÇÃO -->
+            <div class="space-y-3 pt-2">
+                <button type="button" onclick="adicionarAoCarrinho(true)"
+                        class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-4 rounded-2xl text-sm uppercase tracking-wider transition shadow-lg shadow-amber-500/15 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bolt"></i> Comprar Agora
+                </button>
+
+                <button type="button" onclick="adicionarAoCarrinho(false)"
+                        class="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold py-3.5 rounded-2xl text-xs uppercase tracking-wider border border-slate-700 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cart-plus text-amber-400"></i> Adicionar à Sacola
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORMAÇÕES TÉCNICAS E TABELA DE MEDIDAS -->
+    <div id="tabelaMedidas" class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <div class="space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Especificações do Manto</h3>
+            <ul class="text-xs text-slate-300 space-y-2">
+                <li><strong class="text-slate-100">Composição:</strong> 100% Poliéster respirável</li>
+                <li><strong class="text-slate-100">Qualidade:</strong> Padrão Tailandês 1.1 Importado</li>
+                <li><strong class="text-slate-100">Versão:</strong> <span th:text="${produto.modelo}"></span></li>
+                <li th:if="${produto.tipoUniforme != null and !produto.tipoUniforme.isBlank()}">
+                    <strong class="text-slate-100">Uniforme:</strong> <span th:text="${produto.tipoUniforme}"></span>
+                </li>
+                <li><strong class="text-slate-100">Manga:</strong> Curta</li>
+            </ul>
+        </div>
+
+        <div class="space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Dimensões Aproximadas (Altura x Largura)</h3>
+            <div class="overflow-hidden rounded-xl border border-slate-800">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+                    <tr>
+                        <th class="py-2 px-3">Tamanho</th>
+                        <th class="py-2 px-3">Altura</th>
+                        <th class="py-2 px-3">Largura</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 text-slate-300">
+                    <tr><td class="py-2 px-3 font-bold">P</td><td class="py-2 px-3">69 - 71 cm</td><td class="py-2 px-3">51 - 53 cm</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">M</td><td class="py-2 px-3">71 - 73 cm</td><td class="py-2 px-3">53 - 55 cm</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">G</td><td class="py-2 px-3">73 - 75 cm</td><td class="py-2 px-3">55 - 57 cm</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">GG</td><td class="py-2 px-3">75 - 78 cm</td><td class="py-2 px-3">58 - 60 cm</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">EGG</td><td class="py-2 px-3">78 - 81 cm</td><td class="py-2 px-3">60 - 63 cm</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRATELEIRA: É DO SEU GOSTO? VEJA PRODUTOS SIMILARES -->
+    <section th:if="${similares != null and !#lists.isEmpty(similares)}" class="space-y-4">
+        <h2 class="text-lg font-black uppercase tracking-wide text-slate-100 flex items-center gap-2">
+            <i class="fa-solid fa-fire text-amber-500"></i> É do seu gosto? Veja estes mantos similares
+        </h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a th:each="sim : ${similares}" th:href="@{'/produto/' + ${sim.id}}"
+               class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-4 flex flex-col justify-between transition group">
+                <div class="bg-slate-950 rounded-xl p-3 mb-3 flex items-center justify-center h-44">
+                    <img th:src="${sim.imagemUrl != null ? sim.imagemUrl : '/images/logo.png'}"
+                         th:alt="${sim.nome}"
+                         class="max-h-full object-contain group-hover:scale-105 transition">
+                </div>
+                <div class="space-y-1">
+                    <span class="text-[10px] text-amber-400 font-bold uppercase" th:text="${sim.modelo}"></span>
+                    <h3 class="text-xs font-bold text-slate-100 line-clamp-2" th:text="${sim.nome}"></h3>
+                    <p class="text-sm font-black text-amber-400 pt-1"
+                       th:text="${'R$ ' + #numbers.formatDecimal(sim.precoAPartir, 1, 'POINT', 2, 'COMMA')}"></p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<!-- GAVETA LATERAL DA SACOLA DE COMPRAS -->
+<div id="drawerCarrinho" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden justify-end">
+    <div class="bg-slate-900 border-l border-slate-800 w-full max-w-md h-full flex flex-col justify-between p-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+            <h3 class="text-base font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-bag-shopping text-amber-500"></i> Sua Sacola
+            </h3>
+            <button type="button" onclick="fecharCarrinho()" class="text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="listaItensCarrinho" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+
+        <div class="border-t border-slate-800 pt-4 space-y-3">
+            <div class="flex justify-between items-center text-sm font-black">
+                <span class="text-slate-300">Total do Pedido:</span>
+                <span id="totalCarrinho" class="text-amber-400 text-lg">R$ 0,00</span>
+            </div>
+            <button type="button" onclick="finalizarPedidoWhatsApp()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                <i class="fa-brands fa-whatsapp text-base"></i> Finalizar Pedido no WhatsApp
+            </button>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const produtoAtual = {
+        id: /*[[${produto.id}]]*/ 0,
+        nome: /*[[${produto.nome}]]*/ 'Manto',
+        modelo: /*[[${produto.modelo}]]*/ 'Torcedor',
+        uniforme: /*[[${produto.tipoUniforme}]]*/ '',
+        precoBase: parseFloat(/*[[${produto.precoAPartir}]]*/ 159.90),
+        imagem: /*[[${produto.imagemUrl}]]*/ '/images/logo.png'
+    };
+
+    const WHATSAPP_LOJA = "5561996058827"; // Substitua pelo seu WhatsApp com DDD
+    let tamanhoEscolhido = "";
+
+    function selecionarTamanho(tam, botao) {
+        tamanhoEscolhido = tam;
+        document.getElementById('labelTamanhoSelecionado').textContent = tam;
+        document.getElementById('avisoTamanho').classList.add('hidden');
+
+        document.querySelectorAll('.btn-tamanho').forEach(btn => {
+            btn.classList.remove('border-amber-500', 'bg-amber-500/15', 'text-amber-400');
+            btn.classList.add('border-slate-800', 'bg-slate-950', 'text-slate-200');
+        });
+
+        botao.classList.remove('border-slate-800', 'bg-slate-950', 'text-slate-200');
+        botao.classList.add('border-amber-500', 'bg-amber-500/15', 'text-amber-400');
+    }
+
+    function recalcularPreco() {
+        const nome = document.getElementById('inputNomeCamisa').value.trim();
+        const numero = document.getElementById('inputNumeroCamisa').value.trim();
+        const temPersonalizacao = nome.length > 0 || numero.length > 0;
+        const precoFinal = produtoAtual.precoBase + (temPersonalizacao ? 25.00 : 0);
+
+        document.getElementById('precoExibido').textContent =
+            'R$ ' + precoFinal.toFixed(2).replace('.', ',');
+        return precoFinal;
+    }
+
+    function obterCarrinho() {
+        return JSON.parse(localStorage.getItem('cc_esporte_sacola') || '[]');
+    }
+
+    function salvarCarrinho(itens) {
+        localStorage.setItem('cc_esporte_sacola', JSON.stringify(itens));
+        atualizarInterfaceCarrinho();
+    }
+
+    function adicionarAoCarrinho(abrirGaveta) {
+        if (!tamanhoEscolhido) {
+            document.getElementById('avisoTamanho').classList.remove('hidden');
+            return;
+        }
+
+        const nomePers = document.getElementById('inputNomeCamisa').value.trim().toUpperCase();
+        const numPers = document.getElementById('inputNumeroCamisa').value.trim();
+        const precoFinal = recalcularPreco();
+
+        const sacola = obterCarrinho();
+        sacola.push({
+            id: produtoAtual.id,
+            nome: produtoAtual.nome,
+            modelo: produtoAtual.modelo,
+            uniforme: produtoAtual.uniforme,
+            tamanho: tamanhoEscolhido,
+            personalizacao: (nomePers || numPers) ? `${nomePers} ${numPers ? '#' + numPers : ''}`.trim() : 'Sem personalização',
+            preco: precoFinal,
+            imagem: produtoAtual.imagem
+        });
+
+        salvarCarrinho(sacola);
+        if (abrirGaveta) abrirCarrinho();
+    }
+
+    function removerItemCarrinho(index) {
+        const sacola = obterCarrinho();
+        sacola.splice(index, 1);
+        salvarCarrinho(sacola);
+    }
+
+    function atualizarInterfaceCarrinho() {
+        const sacola = obterCarrinho();
+        document.getElementById('badgeCarrinho').textContent = sacola.length;
+
+        const container = document.getElementById('listaItensCarrinho');
+        container.innerHTML = '';
+
+        if (sacola.length === 0) {
+            container.innerHTML = '<p class="text-xs text-slate-500 text-center py-10">Sua sacola está vazia.</p>';
+            document.getElementById('totalCarrinho').textContent = 'R$ 0,00';
+            return;
+        }
+
+        let total = 0;
+        sacola.forEach((item, idx) => {
+            total += item.preco;
+            container.innerHTML += `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex gap-3 items-center">
+                    <img src="${item.imagem || '/images/logo.png'}" class="w-14 h-14 object-contain rounded-lg bg-slate-900 p-1">
+                    <div class="flex-1 text-xs">
+                        <p class="font-bold text-slate-100">${item.nome}</p>
+                        <p class="text-[11px] text-slate-400">Tam: <strong class="text-amber-400">${item.tamanho}</strong> • ${item.modelo}</p>
+                        <p class="text-[10px] text-slate-500">${item.personalizacao}</p>
+                        <p class="font-black text-amber-400 mt-1">R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+                    </div>
+                    <button type="button" onclick="removerItemCarrinho(${idx})" class="text-slate-500 hover:text-rose-500 p-1">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById('totalCarrinho').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+    }
+
+    function abrirCarrinho() {
+        atualizarInterfaceCarrinho();
+        const drawer = document.getElementById('drawerCarrinho');
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+    }
+
+    function fecharCarrinho() {
+        const drawer = document.getElementById('drawerCarrinho');
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+    }
+
+    function finalizarPedidoWhatsApp() {
+        const sacola = obterCarrinho();
+        if (sacola.length === 0) return;
+
+        let texto = "Olá! Gostaria de finalizar meu pedido na *C&C ESPORTE*:\n\n";
+        let total = 0;
+
+        sacola.forEach((item, i) => {
+            total += item.preco;
+            texto += `*${i + 1}. ${item.nome}*\n`;
+            texto += `   • Tamanho: ${item.tamanho} | Versão: ${item.modelo}\n`;
+            texto += `   • Personalização: ${item.personalizacao}\n`;
+            texto += `   • Valor: R$ ${item.preco.toFixed(2).replace('.', ',')}\n\n`;
+        });
+
+        texto += `*Total: R$ ${total.toFixed(2).replace('.', ',')}*`;
+        window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${encodeURIComponent(texto)}`, '_blank');
+    }
+
+    document.addEventListener('DOMContentLoaded', atualizarInterfaceCarrinho);
+</script>
+
+</body>
+</html>

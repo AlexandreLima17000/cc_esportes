@@ -18,7 +18,7 @@
 
 <!-- TOPBAR / HEADER -->
 <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-4 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
 
         <!-- Logo C&C Esporte -->
         <a href="/" class="flex items-center gap-3">
@@ -30,13 +30,23 @@
         </a>
 
         <!-- Barra de Busca -->
-        <form th:action="@{/}" method="get" class="w-full md:w-96 flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 focus-within:border-amber-500 transition">
+        <form th:action="@{/}" method="get" class="order-3 md:order-2 w-full md:w-96 flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 focus-within:border-amber-500 transition">
             <input type="text" name="busca" placeholder="Buscar por time, seleção ou manto..."
                    class="w-full bg-transparent text-xs text-slate-100 outline-none px-2 py-1">
             <button type="submit" class="text-amber-500 hover:text-amber-400 p-1">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
         </form>
+
+        <!-- Botão Sacola -->
+        <div class="order-2 md:order-3 flex items-center gap-2">
+            <button type="button" onclick="abrirCarrinho()"
+                    class="relative bg-slate-800 hover:bg-slate-700 text-slate-100 px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-bold flex items-center gap-2 transition">
+                <i class="fa-solid fa-bag-shopping text-amber-500"></i>
+                <span>Sacola</span>
+                <span id="badgeCarrinho" class="bg-amber-500 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+        </div>
 
     </div>
 </header>
@@ -150,7 +160,8 @@
         <!-- CARD DE PRODUTO -->
         <div th:each="prod : ${produtos}" th:if="${prod != null}" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between hover:border-amber-500/50 transition group">
 
-            <div>
+            <!-- Área Clicável que abre a Página Interna do Manto -->
+            <a th:href="@{'/produto/' + ${prod.id}}" class="block">
                 <!-- Imagem do Produto + Selo -->
                 <div class="relative w-full h-64 bg-slate-950 rounded-xl overflow-hidden mb-4 border border-slate-800/80">
 
@@ -169,23 +180,23 @@
                     <span th:text="${prod.qualidade != null ? prod.qualidade : 'Qualidade Thai 1.1'}" class="text-[10px] text-amber-500 font-bold uppercase tracking-wider block"></span>
                     <h4 class="font-bold text-slate-100 text-sm group-hover:text-amber-400 transition" th:text="${prod.nome}"></h4>
 
-                    <div class="flex items-center gap-2 pt-1">
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
                         <span th:text="${prod.modelo != null ? prod.modelo : 'Torcedor'}" class="bg-amber-500/10 text-amber-400 text-[10px] font-semibold px-2 py-0.5 rounded border border-amber-500/20"></span>
+                        <span th:if="${prod.tipoUniforme != null && !prod.tipoUniforme.isBlank()}" th:text="${prod.tipoUniforme}" class="bg-sky-500/10 text-sky-400 text-[10px] font-semibold px-2 py-0.5 rounded border border-sky-500/20"></span>
                         <span th:if="${prod.temporada != null && !prod.temporada.isBlank()}" th:text="${prod.temporada}" class="bg-slate-800 text-slate-300 text-[10px] font-semibold px-2 py-0.5 rounded"></span>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <!-- Preço e Botão Comprar -->
+            <!-- Preço e Botão Comprar (Abre detalhes para escolher tamanho) -->
             <div class="pt-3 border-t border-slate-800/80 flex justify-between items-center">
                 <div>
                     <span class="text-[10px] text-slate-400 uppercase font-medium block">A partir de</span>
                     <span class="text-base font-black text-amber-400" th:text="${prod.precoAPartir != null ? 'R$ ' + #numbers.formatDecimal(prod.precoAPartir, 1, 'POINT', 2, 'COMMA') : 'R$ 0,00'}"></span>
                 </div>
 
-                <a th:href="@{'https://api.whatsapp.com/send?phone=5561999999999&text=Olá!%20Tenho%20interesse%20no%20manto:%20' + ${prod.nome}}"
-                   target="_blank"
-                   class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shadow-amber-500/10">
+                <a th:href="@{'/produto/' + ${prod.id}}"
+                   class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shadow-amber-500/10">
                     Comprar
                 </a>
             </div>
@@ -213,8 +224,37 @@
     </div>
 </footer>
 
-<!-- SCRIPT DE CONTROLE DO CARROSSEL -->
+<!-- GAVETA LATERAL DA SACOLA DE COMPRAS -->
+<div id="drawerCarrinho" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden justify-end">
+    <div class="bg-slate-900 border-l border-slate-800 w-full max-w-md h-full flex flex-col justify-between p-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+            <h3 class="text-base font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-bag-shopping text-amber-500"></i> Sua Sacola
+            </h3>
+            <button type="button" onclick="fecharCarrinho()" class="text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="listaItensCarrinho" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+
+        <div class="border-t border-slate-800 pt-4 space-y-3">
+            <div class="flex justify-between items-center text-sm font-black">
+                <span class="text-slate-300">Total do Pedido:</span>
+                <span id="totalCarrinho" class="text-amber-400 text-lg">R$ 0,00</span>
+            </div>
+            <button type="button" onclick="finalizarPedidoWhatsApp()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                <i class="fa-brands fa-whatsapp text-base"></i> Finalizar Pedido no WhatsApp
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT DE CONTROLE DO CARROSSEL & SACOLA -->
 <script>
+    const WHATSAPP_LOJA = "5561996058827"; // Substitua pelo seu número com DDD
+
     let slideAtual = 0;
     const slides = document.querySelectorAll('.hero-slide');
     const dots = document.querySelectorAll('.hero-dot');
@@ -254,10 +294,92 @@
         mostrarSlide(index);
     }
 
-    // Troca automática a cada 10 segundos
     if (slides.length > 1) {
         setInterval(() => mudarSlide(1), 10000);
     }
+
+    // --- CONTROLE DA SACOLA ---
+    function obterCarrinho() {
+        return JSON.parse(localStorage.getItem('cc_esporte_sacola') || '[]');
+    }
+
+    function removerItemCarrinho(index) {
+        const sacola = obterCarrinho();
+        sacola.splice(index, 1);
+        localStorage.setItem('cc_esporte_sacola', JSON.stringify(sacola));
+        atualizarInterfaceCarrinho();
+    }
+
+    function atualizarInterfaceCarrinho() {
+        const sacola = obterCarrinho();
+        const badge = document.getElementById('badgeCarrinho');
+        if (badge) badge.textContent = sacola.length;
+
+        const container = document.getElementById('listaItensCarrinho');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (sacola.length === 0) {
+            container.innerHTML = '<p class="text-xs text-slate-500 text-center py-10">Sua sacola está vazia.</p>';
+            document.getElementById('totalCarrinho').textContent = 'R$ 0,00';
+            return;
+        }
+
+        let total = 0;
+        sacola.forEach((item, idx) => {
+            total += item.preco;
+            container.innerHTML += `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex gap-3 items-center">
+                    <img src="${item.imagem || '/images/logo.png'}" class="w-14 h-14 object-contain rounded-lg bg-slate-900 p-1">
+                    <div class="flex-1 text-xs">
+                        <p class="font-bold text-slate-100">${item.nome}</p>
+                        <p class="text-[11px] text-slate-400">Tam: <strong class="text-amber-400">${item.tamanho}</strong> • ${item.modelo}</p>
+                        <p class="text-[10px] text-slate-500">${item.personalizacao}</p>
+                        <p class="font-black text-amber-400 mt-1">R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+                    </div>
+                    <button type="button" onclick="removerItemCarrinho(${idx})" class="text-slate-500 hover:text-rose-500 p-1">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById('totalCarrinho').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+    }
+
+    function abrirCarrinho() {
+        atualizarInterfaceCarrinho();
+        const drawer = document.getElementById('drawerCarrinho');
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+    }
+
+    function fecharCarrinho() {
+        const drawer = document.getElementById('drawerCarrinho');
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+    }
+
+    function finalizarPedidoWhatsApp() {
+        const sacola = obterCarrinho();
+        if (sacola.length === 0) return;
+
+        let texto = "Olá! Gostaria de finalizar meu pedido na *C&C ESPORTE*:\n\n";
+        let total = 0;
+
+        sacola.forEach((item, i) => {
+            total += item.preco;
+            texto += `*${i + 1}. ${item.nome}*\n`;
+            texto += `   • Tamanho: ${item.tamanho} | Versão: ${item.modelo}\n`;
+            texto += `   • Personalização: ${item.personalizacao}\n`;
+            texto += `   • Valor: R$ ${item.preco.toFixed(2).replace('.', ',')}\n\n`;
+        });
+
+        texto += `*Total: R$ ${total.toFixed(2).replace('.', ',')}*`;
+        window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${encodeURIComponent(texto)}`, '_blank');
+    }
+
+    document.addEventListener('DOMContentLoaded', atualizarInterfaceCarrinho);
 </script>
 
 </body>
