@@ -271,4 +271,20 @@ public class AdminController {
         promocaoRepository.deleteById(id);
         return "redirect:/admin";
     }
+    @PostMapping("/produtos/{id}/ordem")
+    public String atualizarOrdem(@PathVariable("id") Integer id,
+                                 @RequestParam("acao") String acao,
+                                 @RequestParam(value = "valor", required = false) Integer valor) {
+        produtoRepository.findById(id).ifPresent(produto -> {
+            int atual = produto.getOrdemExibicao();
+            switch (acao) {
+                case "topo" -> produto.setOrdemExibicao(1);
+                case "subir" -> produto.setOrdemExibicao(Math.max(1, atual - 1));
+                case "descer" -> produto.setOrdemExibicao(atual + 1);
+                case "definir" -> produto.setOrdemExibicao(valor != null && valor > 0 ? valor : 999);
+            }
+            produtoRepository.save(produto);
+        });
+        return "redirect:/admin";
+    }
 }

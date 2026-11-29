@@ -221,17 +221,24 @@
                     </div>
                 </div>
 
-                <!-- TIPO DE UNIFORME -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uniforme</label>
-                    <select th:field="*{tipoUniforme}" required
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
-                        <option value="">Selecione o Uniforme...</option>
-                        <option value="Uniforme 1">Uniforme 1 (Titular)</option>
-                        <option value="Uniforme 2">Uniforme 2 (Reserva)</option>
-                        <option value="Uniforme 3">Uniforme 3 (Alternativo)</option>
-                        <option value="Uniforme Especial">Uniforme Especial / Comemorativo</option>
-                    </select>
+                <!-- TIPO DE UNIFORME & ORDEM NO TOPO -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uniforme</label>
+                        <select th:field="*{tipoUniforme}" required
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                            <option value="">Selecione o Uniforme...</option>
+                            <option value="Uniforme 1">Uniforme 1 (Titular)</option>
+                            <option value="Uniforme 2">Uniforme 2 (Reserva)</option>
+                            <option value="Uniforme 3">Uniforme 3 (Alternativo)</option>
+                            <option value="Uniforme Especial">Uniforme Especial / Comemorativo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1" title="1 = Primeiro na loja">Posição Topo</label>
+                        <input type="number" min="1" th:field="*{ordemExibicao}" placeholder="Ex: 1"
+                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-amber-400 font-bold text-center outline-none focus:border-amber-500">
+                    </div>
                 </div>
 
                 <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider transition">
@@ -240,7 +247,7 @@
             </form>
         </div>
 
-        <!-- TABELA DE PRODUTOS CADASTRADOS (ORGANIZADA POR CATEGORIA + BUSCA + UNIFORME) -->
+        <!-- TABELA DE PRODUTOS CADASTRADOS (ORGANIZADA POR CATEGORIA + BUSCA + UNIFORME + ORDEM) -->
         <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 overflow-hidden">
 
             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 border-b border-slate-800 pb-4">
@@ -290,13 +297,13 @@
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
-                        <th class="py-3 px-3">Imagem</th>
-                        <th class="py-3 px-3">Produto</th>
-                        <th class="py-3 px-3">Modelo</th>
-                        <th class="py-3 px-3">Categoria</th>
-                        <th class="py-3 px-3">Temporada</th>
-                        <th class="py-3 px-3">Preço</th>
-                        <th class="py-3 px-3 text-center">Ações</th>
+                        <th class="py-3 px-2.5">Ordem</th>
+                        <th class="py-3 px-2.5">Imagem</th>
+                        <th class="py-3 px-2.5">Produto</th>
+                        <th class="py-3 px-2.5">Modelo</th>
+                        <th class="py-3 px-2.5">Categoria</th>
+                        <th class="py-3 px-2.5">Preço</th>
+                        <th class="py-3 px-2.5 text-center">Ações</th>
                     </tr>
                     </thead>
                     <tbody id="tabelaMantosBody" class="divide-y divide-slate-800/60">
@@ -305,29 +312,72 @@
                                  data-uniforme=${prod.tipoUniforme != null ? prod.tipoUniforme : ''},
                                  data-busca=${(prod.nome != null ? prod.nome : '') + ' ' + (prod.temporada != null ? prod.temporada : '') + ' ' + (prod.time != null ? prod.time.nome : '')}"
                         class="linha-manto hover:bg-slate-950/40 transition">
-                        <td class="py-3 px-3">
+
+                        <!-- CONTROLE DE ORDEM / TOPO -->
+                        <td class="py-3 px-2.5">
+                            <div class="flex items-center gap-1">
+                                <form th:action="@{'/admin/produtos/' + ${prod.id} + '/ordem'}" method="post" class="flex items-center">
+                                    <input type="hidden" name="acao" value="definir">
+                                    <input type="number" name="valor" min="1"
+                                           th:value="${prod.ordemExibicao != null and prod.ordemExibicao < 999 ? prod.ordemExibicao : ''}"
+                                           placeholder="-"
+                                           onchange="this.form.submit()"
+                                           title="Digite a posição (1 = topo) e aperte Enter"
+                                           class="w-11 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-1.5 py-1 text-xs font-black text-center text-amber-400 outline-none">
+                                </form>
+
+                                <form th:action="@{'/admin/produtos/' + ${prod.id} + '/ordem'}" method="post">
+                                    <input type="hidden" name="acao" value="topo">
+                                    <button type="submit" title="Fixar no Topo (Posição 1)"
+                                            class="bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 w-6 h-6 rounded-md flex items-center justify-center transition">
+                                        <i class="fa-solid fa-angles-up text-[9px]"></i>
+                                    </button>
+                                </form>
+
+                                <div class="flex flex-col gap-0.5">
+                                    <form th:action="@{'/admin/produtos/' + ${prod.id} + '/ordem'}" method="post">
+                                        <input type="hidden" name="acao" value="subir">
+                                        <button type="submit" title="Subir 1 posição"
+                                                class="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-3.5 rounded flex items-center justify-center transition">
+                                            <i class="fa-solid fa-caret-up text-[9px]"></i>
+                                        </button>
+                                    </form>
+                                    <form th:action="@{'/admin/produtos/' + ${prod.id} + '/ordem'}" method="post">
+                                        <input type="hidden" name="acao" value="descer">
+                                        <button type="submit" title="Descer 1 posição"
+                                                class="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-3.5 rounded flex items-center justify-center transition">
+                                            <i class="fa-solid fa-caret-down text-[9px]"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="py-3 px-2.5">
                             <img th:src="${prod != null and prod.imagemUrl != null ? prod.imagemUrl : '/images/logo.png'}"
                                  alt="Foto"
                                  class="w-12 h-12 object-cover rounded-lg border border-slate-800">
                         </td>
-                        <td class="py-3 px-3">
+                        <td class="py-3 px-2.5">
                             <span class="font-bold text-slate-100 block" th:text="${prod.nome}"></span>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                 <span class="text-[10px] text-amber-500 font-semibold" th:text="${prod.qualidade}"></span>
                                 <span th:if="${prod.tipoUniforme != null and !prod.tipoUniforme.isBlank()}"
                                       class="text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-1.5 py-0.5 rounded font-bold"
                                       th:text="${prod.tipoUniforme}"></span>
+                                <span th:if="${prod.temporada != null and !prod.temporada.isBlank()}"
+                                      class="text-[10px] text-slate-400 font-semibold"
+                                      th:text="${'• ' + prod.temporada}"></span>
                             </div>
                         </td>
-                        <td class="py-3 px-3">
+                        <td class="py-3 px-2.5">
                             <span class="bg-amber-500/10 text-amber-400 text-[10px] font-semibold px-2 py-0.5 rounded border border-amber-500/20" th:text="${prod.modelo}"></span>
                         </td>
-                        <td class="py-3 px-3">
+                        <td class="py-3 px-2.5">
                             <span class="bg-slate-800 text-slate-300 text-[10px] font-semibold px-2 py-0.5 rounded" th:text="${prod.categoria != null ? prod.categoria.nome : '-'}"></span>
                         </td>
-                        <td class="py-3 px-3 text-slate-400" th:text="${prod.temporada != null ? prod.temporada : '-'}"></td>
-                        <td class="py-3 px-3 font-black text-amber-400" th:text="${'R$ ' + #numbers.formatDecimal(prod.precoAPartir, 1, 'POINT', 2, 'COMMA')}"></td>
-                        <td class="py-3 px-3 text-center">
+                        <td class="py-3 px-2.5 font-black text-amber-400" th:text="${'R$ ' + #numbers.formatDecimal(prod.precoAPartir, 1, 'POINT', 2, 'COMMA')}"></td>
+                        <td class="py-3 px-2.5 text-center">
                             <div class="flex justify-center items-center gap-2">
                                 <a th:href="@{'/admin/produtos/editar/' + ${prod.id}}" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg transition" title="Editar">
                                     <i class="fa-solid fa-pen-to-square"></i>
@@ -453,17 +503,24 @@
                 </div>
             </div>
 
-            <!-- TIPO DE UNIFORME -->
-            <div>
-                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uniforme</label>
-                <select th:field="*{tipoUniforme}" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
-                    <option value="">Selecione o Uniforme...</option>
-                    <option value="Uniforme 1">Uniforme 1 (Titular)</option>
-                    <option value="Uniforme 2">Uniforme 2 (Reserva)</option>
-                    <option value="Uniforme 3">Uniforme 3 (Alternativo)</option>
-                    <option value="Uniforme Especial">Uniforme Especial / Comemorativo</option>
-                </select>
+            <!-- TIPO DE UNIFORME & ORDEM -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uniforme</label>
+                    <select th:field="*{tipoUniforme}" required
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500">
+                        <option value="">Selecione o Uniforme...</option>
+                        <option value="Uniforme 1">Uniforme 1 (Titular)</option>
+                        <option value="Uniforme 2">Uniforme 2 (Reserva)</option>
+                        <option value="Uniforme 3">Uniforme 3 (Alternativo)</option>
+                        <option value="Uniforme Especial">Uniforme Especial / Comemorativo</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Posição Topo</label>
+                    <input type="number" min="1" th:field="*{ordemExibicao}" placeholder="Ex: 1"
+                           class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-amber-400 font-bold text-center outline-none focus:border-amber-500">
+                </div>
             </div>
 
             <!-- Botões do Modal -->
@@ -495,10 +552,8 @@
             }
         });
 
-        // Inicializa cascata do formulário de novo cadastro
         filtrarCascata('novo');
 
-        // Se o modal de edição estiver aberto na tela, inicializa a cascata dele preservando os dados
         const editSelectTime = document.getElementById('editSelectTime');
         const editSelectTemp = document.getElementById('editSelectTemporada');
         if (editSelectTime && editSelectTemp) {
@@ -522,7 +577,6 @@
         const categoriaId = selectCategoria.value;
         const nomeCategoria = selectCategoria.options[selectCategoria.selectedIndex]?.text.toLowerCase() || "";
 
-        // 1. Atualiza Equipe / Time
         selectTime.innerHTML = '';
         const opcaoPadraoTime = document.createElement('option');
         opcaoPadraoTime.value = '';
@@ -543,7 +597,6 @@
             });
         }
 
-        // 2. Atualiza Temporada
         selectTemporada.innerHTML = '';
         const opcaoPadraoTemp = document.createElement('option');
         opcaoPadraoTemp.value = '';
@@ -582,7 +635,6 @@
         }
     }
 
-    // --- FILTRO E ABAS DA TABELA DE MANTOS NO CATÁLOGO ---
     let categoriaAbaAtiva = 'TODAS';
 
     function selecionarAbaCategoria(categoria, botaoClicado) {

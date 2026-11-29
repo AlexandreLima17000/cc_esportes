@@ -37,6 +37,9 @@ public class Produto {
     @Column(name = "modelo", length = 50)
     private String modelo;
 
+    @Column(name = "ordem_exibicao")
+    private Integer ordemExibicao = 999;
+
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
@@ -92,4 +95,11 @@ public class Produto {
 
     public String getTipoUniforme() { return tipoUniforme; }
     public void setTipoUniforme(String tipoUniforme) { this.tipoUniforme = tipoUniforme; }
+
+    public Integer getOrdemExibicao() {
+        return ordemExibicao != null ? ordemExibicao : 999;
+    }
+    public void setOrdemExibicao(Integer ordemExibicao) {
+        this.ordemExibicao = ordemExibicao;
+    }
 }
