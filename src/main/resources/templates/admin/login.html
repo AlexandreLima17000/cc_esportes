@@ -1,10 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso Administrativo | C&C ESPORTE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
-<body>
-$END$
+<body class="bg-[#060913] text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+
+<!-- LUZES DE FUNDO NAS CORES DA LOGO (AZUL ROYAL + DOURADO/LARANJA + VERDE) -->
+<div class="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-blue-600/15 blur-3xl"></div>
+<div class="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-amber-500/15 blur-3xl"></div>
+<div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-emerald-500/5 blur-3xl"></div>
+
+<div class="relative w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800/90 rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+
+  <!-- FAIXA SUPERIOR NAS CORES DA LOGO (AZUL • DOURADO • VERDE) -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-blue-500 via-amber-400 to-emerald-500"></div>
+
+  <div class="p-8 space-y-6">
+    <!-- Logo com Destaque e Título -->
+    <div class="text-center space-y-3">
+      <div class="relative inline-flex items-center justify-center">
+        <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/30 via-amber-400/30 to-emerald-500/30 rounded-full blur-xl"></div>
+        <div class="relative bg-slate-950/90 border border-slate-800 p-4 rounded-2xl shadow-lg">
+          <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="C&C ESPORTE" class="h-16 w-auto mx-auto object-contain">
+        </div>
+      </div>
+
+      <div>
+        <h1 class="text-xl font-black uppercase tracking-wider text-white">Área Restrita</h1>
+        <p class="text-[11px] font-black uppercase tracking-widest bg-gradient-to-r from-blue-400 via-amber-400 to-emerald-400 bg-clip-text text-transparent mt-0.5">
+          Painel Administrativo • C&C ESPORTE
+        </p>
+      </div>
+    </div>
+
+    <!-- Alerta de Erro de Login -->
+    <div th:if="${param.erro}"
+         class="bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-2">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>Usuário ou senha incorretos. Tente novamente.</span>
+    </div>
+
+    <!-- Formulário de Login -->
+    <form th:action="@{/login}" method="post" class="space-y-4">
+      <div>
+        <label for="username" class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Usuário</label>
+        <div class="relative">
+          <i class="fa-solid fa-user text-blue-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="username" name="username" required autofocus
+                 placeholder="Digite seu usuário"
+                 class="w-full bg-slate-950/90 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+        </div>
+      </div>
+
+      <div>
+        <label for="password" class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Senha</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock text-amber-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="password" id="password" name="password" required
+                 placeholder="Digite sua senha"
+                 class="w-full bg-slate-950/90 border border-slate-800 rounded-xl pl-10 pr-10 py-3 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition">
+          <button type="button" onclick="alternarSenha()"
+                  class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400 transition">
+            <i id="iconeOlho" class="fa-solid fa-eye text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit"
+              class="w-full bg-gradient-to-r from-blue-600 via-amber-500 to-emerald-500 hover:brightness-110 text-slate-950 font-black py-3.5 rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-right-to-bracket"></i> Entrar no Painel
+      </button>
+    </form>
+
+    <!-- Voltar para a Loja -->
+    <div class="pt-3 border-t border-slate-800/80 text-center">
+      <a href="/" class="text-xs text-slate-400 hover:text-blue-400 font-semibold transition inline-flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-left text-[10px]"></i> Voltar para a Vitrine da Loja
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function alternarSenha() {
+    const input = document.getElementById('password');
+    const icone = document.getElementById('iconeOlho');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icone.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icone.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+</script>
+
 </body>
 </html>

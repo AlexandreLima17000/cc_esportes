@@ -349,8 +349,10 @@
     const produtoAtual = {
         id: /*[[${produto.id}]]*/ 0,
         nome: /*[[${produto.nome}]]*/ 'Manto',
+        categoria: /*[[${produto.categoria != null ? produto.categoria.nome : ''}]]*/ '',
         modelo: /*[[${produto.modelo}]]*/ 'Torcedor',
         uniforme: /*[[${produto.tipoUniforme}]]*/ '',
+        temporada: /*[[${produto.temporada}]]*/ '',
         precoBase: parseFloat(/*[[${produto.precoAPartir}]]*/ 159.90),
         imagem: /*[[${produto.imagemUrl}]]*/ '/images/logo.png'
     };
@@ -419,8 +421,10 @@
         sacola.push({
             id: produtoAtual.id,
             nome: produtoAtual.nome,
+            categoria: produtoAtual.categoria,
             modelo: produtoAtual.modelo,
             uniforme: produtoAtual.uniforme,
+            temporada: produtoAtual.temporada,
             tamanho: tamanhoEscolhido,
             personalizacao: (nomePers || numPers) ? `${nomePers} ${numPers ? '#' + numPers : ''}`.trim() : 'Sem personalização',
             preco: precoFinal,
@@ -453,11 +457,17 @@
         let total = 0;
         sacola.forEach((item, idx) => {
             total += item.preco;
+
+            const detalhesExtra = [item.categoria, item.uniforme, item.temporada]
+                .filter(v => v && v.trim() !== '')
+                .join(' • ');
+
             container.innerHTML += `
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex gap-3 items-center">
                     <img src="${item.imagem || '/images/logo.png'}" class="w-14 h-14 object-contain rounded-lg bg-slate-900 p-1">
                     <div class="flex-1 text-xs">
                         <p class="font-bold text-slate-100">${item.nome}</p>
+                        ${detalhesExtra ? `<p class="text-[10px] text-sky-400 font-semibold">${detalhesExtra}</p>` : ''}
                         <p class="text-[11px] text-slate-400">Tam: <strong class="text-amber-400">${item.tamanho}</strong> • ${item.modelo}</p>
                         <p class="text-[10px] text-slate-500">${item.personalizacao}</p>
                         <p class="font-black text-amber-400 mt-1">R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
@@ -491,12 +501,22 @@
 
         const formaPagamento = document.getElementById('formaPagamentoSacola')?.value || 'Pix (À vista)';
 
-        let texto = "Olá! Gostaria de finalizar meu pedido na *C&C ESPORTES*:\n\n";
+        let texto = "Olá! Gostaria de finalizar meu pedido na *C&C ESPORTE*:\n\n";
         let total = 0;
 
         sacola.forEach((item, i) => {
             total += item.preco;
+
+            const linhaEspecificacao = [
+                item.categoria ? `Categoria: ${item.categoria}` : '',
+                item.uniforme ? `Uniforme: ${item.uniforme}` : '',
+                item.temporada ? `Temp: ${item.temporada}` : ''
+            ].filter(Boolean).join(' | ');
+
             texto += `*${i + 1}. ${item.nome}*\n`;
+            if (linhaEspecificacao) {
+                texto += `   • ${linhaEspecificacao}\n`;
+            }
             texto += `   • Tamanho: ${item.tamanho} | Versão: ${item.modelo}\n`;
             texto += `   • Personalização: ${item.personalizacao}\n`;
             texto += `   • Valor: R$ ${item.preco.toFixed(2).replace('.', ',')}\n\n`;

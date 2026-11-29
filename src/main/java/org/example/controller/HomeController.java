@@ -31,6 +31,10 @@ public class HomeController {
 
     @Autowired
     private PromocaoRepository promocaoRepository;
+    @GetMapping("/login")
+    public String login() {
+        return "admin/login";
+    }
 
     @GetMapping({"/", "/home"})
     public String index(@RequestParam(value = "categoriaId", required = false) Integer categoriaId,
