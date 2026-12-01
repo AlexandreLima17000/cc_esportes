@@ -114,6 +114,21 @@
                     <span class="text-base font-black text-amber-400" th:text="${prod.precoAPartir != null ? 'R$ ' + #numbers.formatDecimal(prod.precoAPartir, 1, 'POINT', 2, 'COMMA') : 'R$ 0,00'}"></span>
                 </div>
 
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider transition">
+                    + Salvar Manto
+                </button>
+            </form>
+        </div>
+
+        <!-- TABELA DE PRODUTOS CADASTRADOS -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 overflow-hidden">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <h3 class="text-lg font-black text-slate-100 flex items-center gap-2 uppercase tracking-wide">
+                    <i class="fa-solid fa-list-check text-amber-500"></i> Mantos no Catálogo
+                </h3>
+                <span th:text="${produtos.size() + ' Cadastrados'}" class="bg-slate-800 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-700"></span>
+            </div>
+
                 <a th:href="@{'https://api.whatsapp.com/send?phone=5561999999999&text=Olá!%20Tenho%20interesse%20na%20' + ${prod.nome}}"
                    target="_blank"
                    class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shadow-amber-500/10">
