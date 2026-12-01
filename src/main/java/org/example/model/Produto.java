@@ -21,7 +21,8 @@ public class Produto {
     @Column(name = "preco_a_partir", nullable = false, precision = 10, scale = 2)
     private BigDecimal precoAPartir;
 
-    @Column(name = "imagem_url", nullable = false)
+    @Lob
+    @Column(name = "imagem_url", nullable = false, columnDefinition = "LONGTEXT")
     private String imagemUrl;
 
     @Column(nullable = false)
@@ -30,11 +31,14 @@ public class Produto {
     @Column(name = "criado_em", insertable = false, updatable = false)
     private LocalDateTime criadoEm;
 
-    @Column (name = "temporada", length = 20)
+    @Column(name = "temporada", length = 20)
     private String temporada;
 
     @Column(name = "modelo", length = 50)
     private String modelo;
+
+    @Column(name = "ordem_exibicao")
+    private Integer ordemExibicao = 999;
 
     @ManyToOne
     @JoinColumn(name = "categoria_id")
@@ -47,6 +51,9 @@ public class Produto {
     @ManyToOne
     @JoinColumn(name = "time_id")
     private Time time;
+
+    @Column(name = "tipo_uniforme", length = 50)
+    private String tipoUniforme;
 
     public Produto() {}
 
@@ -80,9 +87,19 @@ public class Produto {
     public Time getTime() { return time; }
     public void setTime(Time time) { this.time = time; }
 
-    public  String getTemporada() { return temporada; }
+    public String getTemporada() { return temporada; }
     public void setTemporada(String temporada) { this.temporada = temporada; }
 
     public String getModelo() { return modelo; }
     public void setModelo(String modelo) { this.modelo = modelo; }
+
+    public String getTipoUniforme() { return tipoUniforme; }
+    public void setTipoUniforme(String tipoUniforme) { this.tipoUniforme = tipoUniforme; }
+
+    public Integer getOrdemExibicao() {
+        return ordemExibicao != null ? ordemExibicao : 999;
+    }
+    public void setOrdemExibicao(Integer ordemExibicao) {
+        this.ordemExibicao = ordemExibicao;
+    }
 }

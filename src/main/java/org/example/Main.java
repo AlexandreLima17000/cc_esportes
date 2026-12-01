@@ -13,6 +13,7 @@ public class Main {
             System.setProperty(entry.getKey(), entry.getValue());
         });
 
+
         SpringApplication.run(Main.class, args);
     }
 }

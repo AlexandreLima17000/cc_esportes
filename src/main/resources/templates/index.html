@@ -3,161 +3,402 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C&C Esportes | Mantos Exclusivos</title>
+    <title>C&C ESPORTE | Loja Oficial de Mantos Thai 1.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
 
-<!-- TOPBAR / HEADER -->
-<header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-4 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+<!-- TOPO PROMOCIONAL -->
+<div class="bg-amber-500 text-slate-950 text-[11px] font-black uppercase tracking-wider py-2 px-4 text-center">
+    ⚡ OFERTA IMPERDÍVEL: USE O CUPOM <span class="bg-slate-950 text-amber-400 px-2 py-0.5 rounded mx-1">BRASIL10</span> PARA DESCONTOS!
+</div>
 
-        <!-- Logo C&C Esporte -->
+<!-- HEADER -->
+<header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur px-6 py-4 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
         <a href="/" class="flex items-center gap-3">
-            <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="C&C ESPORTE" class="h-12 w-auto object-contain drop-shadow-md">
+            <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="C&C ESPORTE" class="h-10 w-auto object-contain">
             <div>
-                <h1 class="text-xl font-black tracking-wider text-slate-100 uppercase">C&C ESPORTE</h1>
-                <p class="text-[10px] text-amber-500 font-bold uppercase tracking-widest">Loja Oficial de Mantos</p>
+                <span class="text-lg font-black tracking-wider text-slate-100 uppercase block leading-none">C&C ESPORTE</span>
+                <span class="text-[10px] text-amber-500 font-bold uppercase tracking-widest">Loja Oficial de Mantos</span>
             </div>
         </a>
 
-        <!-- Barra de Busca -->
-        <form th:action="@{/}" method="get" class="w-full md:w-96 flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 focus-within:border-amber-500 transition">
-            <input type="text" name="busca" placeholder="Buscar por time, seleção ou manto..."
-                   class="w-full bg-transparent text-xs text-slate-100 outline-none px-2 py-1">
-            <button type="submit" class="text-amber-500 hover:text-amber-400 p-1">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
+        <!-- BARRA DE BUSCA -->
+        <form action="/" method="get" class="flex-1 max-w-md w-full order-3 md:order-2">
+            <div class="relative">
+                <input type="text" name="busca" th:value="${param.busca}"
+                       placeholder="Buscar por time, seleção ou manto..."
+                       class="w-full bg-slate-950 border border-slate-800 rounded-full pl-5 pr-11 py-2.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-amber-500 transition">
+                <button type="submit" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-amber-500 hover:text-amber-400">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                </button>
+            </div>
         </form>
 
+        <!-- BOTÃO SACOLA -->
+        <div class="flex items-center gap-3 order-2 md:order-3">
+            <button type="button" onclick="abrirCarrinho()"
+                    class="relative bg-slate-800 hover:bg-slate-700 text-slate-100 px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-bold flex items-center gap-2 transition">
+                <i class="fa-solid fa-bag-shopping text-amber-500"></i>
+                <span>Sacola</span>
+                <span id="badgeCarrinho" class="bg-amber-500 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+        </div>
     </div>
 </header>
 
-<!-- HERO BANNER -->
-<section class="bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 border-b border-slate-800 py-12 px-6">
-    <div class="max-w-7xl mx-auto text-center space-y-4">
-        <span class="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-            Coleções Thai 1.1 & Retrô
-        </span>
-        <h2 class="text-3xl md:text-5xl font-black tracking-tight text-slate-100 uppercase">
-            VISTA A PAIXÃO PELO SEU MANTO
-        </h2>
-        <p class="text-slate-400 text-sm max-w-2xl mx-auto">
-            Edições de Seleções, Ligas Nacionais e Retrô com máxima qualidade, tecnologia de tecido e entrega garantida.
-        </p>
+<!-- BANNER PRINCIPAL (PROMOÇÕES ATIVAS + BARRA CLICÁVEL EMBAIXO) -->
+<section th:if="${promocoesAtivas != null and !#lists.isEmpty(promocoesAtivas)}"
+         class="max-w-7xl mx-auto w-full px-4 md:px-6 pt-6">
+    <div class="relative rounded-3xl overflow-hidden border border-slate-800 bg-slate-900 shadow-2xl">
+
+        <!-- Slides das Promoções Ativas (Arte limpa sem texto sobreposto) -->
+        <div id="carrosselSlides" class="relative w-full">
+            <a th:each="promo, iter : ${promocoesAtivas}"
+               th:href="@{/(promocaoId=${promo.id})} + '#vitrineMantos'"
+               th:classappend="${iter.index == 0 ? 'block' : 'hidden'}"
+               class="slide-banner block w-full group cursor-pointer"
+               th:attr="data-titulo=${promo.titulo}, data-cupom=${promo.cupomCodigo}, data-link=@{/(promocaoId=${promo.id})} + '#vitrineMantos'">
+                <img th:src="${promo.imagemUrl != null and !promo.imagemUrl.isBlank() ? promo.imagemUrl : '/images/logo.png'}"
+                     th:alt="${promo.titulo}"
+                     class="w-full max-h-[440px] object-cover object-center transition duration-500 group-hover:scale-[1.01]">
+            </a>
+        </div>
+
+        <!-- Setas de Navegação -->
+        <button th:if="${#lists.size(promocoesAtivas) > 1}" type="button" onclick="mudarSlide(-1)"
+                class="absolute left-3 top-1/2 -translate-y-1/2 bg-slate-950/75 hover:bg-amber-500 text-white hover:text-slate-950 w-10 h-10 rounded-full flex items-center justify-center border border-slate-700 transition z-10">
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+        </button>
+        <button th:if="${#lists.size(promocoesAtivas) > 1}" type="button" onclick="mudarSlide(1)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-950/75 hover:bg-amber-500 text-white hover:text-slate-950 w-10 h-10 rounded-full flex items-center justify-center border border-slate-700 transition z-10">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+
+        <!-- BARRA CLICÁVEL ABAIXO DA IMAGEM -->
+        <a id="barraTituloBanner"
+           th:href="@{/(promocaoId=${promocoesAtivas[0].id})} + '#vitrineMantos'"
+           class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900 hover:bg-slate-800/95 border-t border-slate-800 px-6 py-4 transition group cursor-pointer">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                <span id="badgeCupomBanner"
+                      th:classappend="${promocoesAtivas[0].cupomCodigo == null or promocoesAtivas[0].cupomCodigo.isBlank() ? 'hidden' : ''}"
+                      th:text="${promocoesAtivas[0].cupomCodigo != null and !promocoesAtivas[0].cupomCodigo.isBlank() ? 'CUPOM: ' + promocoesAtivas[0].cupomCodigo : ''}"
+                      class="bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider">
+                </span>
+                <h2 id="tituloBannerAbaixo"
+                    th:text="${promocoesAtivas[0].titulo}"
+                    class="text-base md:text-xl font-black uppercase tracking-wide text-slate-100 group-hover:text-amber-400 transition text-center sm:text-left">
+                </h2>
+            </div>
+
+            <span class="bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider px-5 py-2.5 rounded-xl flex items-center gap-2 shrink-0 transition shadow-md">
+                Ver Camisas <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
     </div>
 </section>
 
-<!-- MAIN CONTENT: FILTROS & VITRINE DE PRODUTOS -->
-<main class="max-w-7xl mx-auto px-6 py-10 flex-grow">
-
-    <!-- Navegação por Categorias -->
-    <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
-        <a href="/" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition">
+<!-- FILTROS DE CATEGORIA -->
+<nav id="vitrineMantos" class="max-w-7xl mx-auto w-full px-6 pt-8 pb-4 scroll-mt-24">
+    <div class="flex flex-wrap items-center justify-center gap-2">
+        <a href="/#vitrineMantos"
+           th:classappend="${param.categoriaId == null and param.promocaoId == null ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-900 text-slate-300 hover:border-amber-500/50 border border-slate-800 font-bold'}"
+           class="px-5 py-2 rounded-full text-xs transition">
             Todos os Mantos
         </a>
         <a th:each="cat : ${categorias}"
-           th:href="@{'/?categoriaId=' + ${cat.id}}"
+           th:href="@{/(categoriaId=${cat.id})} + '#vitrineMantos'"
            th:text="${cat.nome}"
-           class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 font-semibold px-4 py-2 rounded-xl text-xs transition">
+           th:classappend="${param.categoriaId != null and param.categoriaId[0] == #strings.toString(cat.id) ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-900 text-slate-300 hover:border-amber-500/50 border border-slate-800 font-bold'}"
+           class="px-5 py-2 rounded-full text-xs transition">
+        </a>
+    </div>
+</nav>
+
+<!-- VITRINE DE PRODUTOS -->
+<main class="max-w-7xl mx-auto w-full px-6 py-6 flex-1 space-y-8">
+    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800/80 pb-4">
+        <div class="flex items-center gap-3">
+            <h1 class="text-lg md:text-xl font-black uppercase tracking-wide text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-shirt text-amber-500"></i>
+                <span th:text="${categoriaNome != null ? categoriaNome : 'Catálogo Oficial • Padrão Tailandês 1.1'}"></span>
+            </h1>
+            <a th:if="${categoriaNome != null}" href="/#vitrineMantos"
+               class="text-[11px] text-amber-400 hover:underline font-bold">
+                (Limpar filtro)
+            </a>
+        </div>
+        <span class="text-[11px] text-slate-400 font-semibold">
+            <i class="fa-solid fa-plane-arrival text-amber-400 mr-1"></i> Sob encomenda (15 a 30 dias úteis) • Pix ou até 12x PagSeguro
+        </span>
+    </div>
+
+    <!-- MENSAGEM QUANDO NÃO HÁ PRODUTOS -->
+    <div th:if="${produtos == null or #lists.isEmpty(produtos)}"
+         class="bg-slate-900 border border-slate-800 rounded-3xl p-12 text-center space-y-3">
+        <i class="fa-solid fa-magnifying-glass text-3xl text-slate-600"></i>
+        <p class="text-sm font-bold text-slate-300">Nenhum manto encontrado para este filtro.</p>
+        <a href="/#vitrineMantos" class="inline-block bg-amber-500 text-slate-950 font-black text-xs uppercase px-5 py-2.5 rounded-xl">
+            Ver Todos os Mantos
         </a>
     </div>
 
-    <!-- Título da Seção -->
-    <div class="flex justify-between items-center mb-6">
-        <h3 class="text-xl font-black text-slate-100 flex items-center gap-2 uppercase tracking-wide">
-            <i class="fa-solid fa-fire text-amber-500"></i>
-            <span th:text="${categoriaNome != null ? 'Categoria: ' + categoriaNome : 'Todos os Mantos'}">Todos os Mantos</span>
-        </h3>
-        <span th:if="${produtos != null}" th:text="${produtos.size() + ' mantos'}" class="text-xs text-slate-400 font-medium"></span>
-    </div>
-
-    <!-- VITRINE EM GRID -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-
-        <!-- CARD DE PRODUTO -->
-        <div th:each="prod : ${produtos}" th:if="${prod != null}" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between hover:border-amber-500/50 transition group">
+    <!-- GRADE DE CAMISAS -->
+    <div th:if="${produtos != null and !#lists.isEmpty(produtos)}"
+         class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+        <a th:each="prod : ${produtos}" th:href="@{'/produto/' + ${prod.id}}"
+           class="bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-3xl p-4 flex flex-col justify-between transition duration-300 group shadow-lg hover:shadow-amber-500/5">
 
             <div>
-                <!-- Imagem do Produto + Selo -->
-                <div class="relative w-full h-64 bg-slate-950 rounded-xl overflow-hidden mb-4 border border-slate-800/80">
-
-                    <!-- Selo de Destaque -->
-                    <span th:if="${prod.selo != null}"
-                          th:text="${prod.selo.nome}"
-                          class="absolute top-2 left-2 z-10 bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider shadow">
-                    </span>
-
-                    <!-- Imagem Mapeada Segura -->
-                    <img th:src="${prod.imagemUrl != null ? prod.imagemUrl : '/images/logo.png'}"
-                         alt="Foto Manto"
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                </div>
-
-                <!-- Detalhes do Produto -->
-                <div class="space-y-1 mb-4">
-                    <span th:text="${prod.qualidade != null ? prod.qualidade : 'Qualidade Thai 1.1'}" class="text-[10px] text-amber-500 font-bold uppercase tracking-wider block"></span>
-                    <h4 class="font-bold text-slate-100 text-sm group-hover:text-amber-400 transition" th:text="${prod.nome}"></h4>
-
-                    <div class="flex items-center gap-2 pt-1">
-                        <span th:text="${prod.modelo != null ? prod.modelo : 'Torcedor'}" class="bg-amber-500/10 text-amber-400 text-[10px] font-semibold px-2 py-0.5 rounded border border-amber-500/20"></span>
-                        <span th:if="${prod.temporada != null && !prod.temporada.isBlank()}" th:text="${prod.temporada}" class="bg-slate-800 text-slate-300 text-[10px] font-semibold px-2 py-0.5 rounded"></span>
+                <!-- Imagem + Selo -->
+                <div class="relative bg-slate-950 rounded-2xl p-4 mb-4 flex items-center justify-center h-56 overflow-hidden">
+                    <div class="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 z-10">
+                        <span th:if="${prod.selo != null}" th:text="${prod.selo.nome}"
+                              class="bg-amber-500 text-slate-950 text-[9px] font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider shadow-md"></span>
                     </div>
+
+                    <img th:src="${prod.imagemUrl != null ? prod.imagemUrl : '/images/logo.png'}"
+                         th:alt="${prod.nome}"
+                         class="max-h-full max-w-full object-contain group-hover:scale-105 transition duration-300">
                 </div>
+
+                <!-- Tags e Nome -->
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase text-amber-400">
+                        <span th:text="${prod.modelo}"></span>
+                        <span th:if="${prod.tipoUniforme != null and !prod.tipoUniforme.isBlank()}"
+                              th:text="${'• ' + prod.tipoUniforme}" class="text-sky-400"></span>
+                        <span th:if="${prod.temporada != null and !prod.temporada.isBlank()}"
+                              th:text="${'• ' + prod.temporada}" class="text-slate-400"></span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition line-clamp-2"
+                        th:text="${prod.nome}"></h3>
+                </div>
+
             </div>
 
-            <!-- Preço e Botão Comprar -->
-            <div class="pt-3 border-t border-slate-800/80 flex justify-between items-center">
+            <!-- Preço e Botão -->
+            <div class="pt-4 mt-3 border-t border-slate-800/80 space-y-2.5">
                 <div>
-                    <span class="text-[10px] text-slate-400 uppercase font-medium block">A partir de</span>
-                    <span class="text-base font-black text-amber-400" th:text="${prod.precoAPartir != null ? 'R$ ' + #numbers.formatDecimal(prod.precoAPartir, 1, 'POINT', 2, 'COMMA') : 'R$ 0,00'}"></span>
+                    <span class="text-[10px] text-slate-400 block">A partir de</span>
+                    <span class="text-lg font-black text-amber-400"
+                          th:text="${'R$ ' + #numbers.formatDecimal(prod.precoAPartir, 1, 'POINT', 2, 'COMMA')}"></span>
                 </div>
 
-                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider transition">
-                    + Salvar Manto
-                </button>
-            </form>
-        </div>
-
-        <!-- TABELA DE PRODUTOS CADASTRADOS -->
-        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 overflow-hidden">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
-                <h3 class="text-lg font-black text-slate-100 flex items-center gap-2 uppercase tracking-wide">
-                    <i class="fa-solid fa-list-check text-amber-500"></i> Mantos no Catálogo
-                </h3>
-                <span th:text="${produtos.size() + ' Cadastrados'}" class="bg-slate-800 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-700"></span>
+                <div class="w-full bg-slate-800 group-hover:bg-amber-500 text-slate-200 group-hover:text-slate-950 font-black py-2.5 rounded-xl text-[11px] uppercase tracking-wider text-center transition">
+                    Escolher Tamanho
+                </div>
             </div>
-
-                <a th:href="@{'https://api.whatsapp.com/send?phone=5561999999999&text=Olá!%20Tenho%20interesse%20na%20' + ${prod.nome}}"
-                   target="_blank"
-                   class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shadow-amber-500/10">
-                    Comprar
-                </a>
-            </div>
-
-        </div>
-
-        <!-- Mensagem se não houver produtos -->
-        <div th:if="${produtos == null || #lists.isEmpty(produtos)}" class="col-span-full py-16 text-center space-y-2">
-            <i class="fa-solid fa-shirt text-4xl text-slate-700"></i>
-            <p class="text-slate-400 font-medium">Nenhum manto encontrado no catálogo no momento.</p>
-        </div>
-
+        </a>
     </div>
-
 </main>
 
 <!-- FOOTER -->
-<footer class="border-t border-slate-800 bg-slate-900 py-6 px-6 text-center text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-        <p>© 2026 C&C Esportes — Todos os direitos reservados.</p>
-        <div class="flex gap-4 text-slate-400">
-            <a href="#" class="hover:text-amber-500 transition"><i class="fa-brands fa-instagram text-base"></i></a>
-            <a href="#" class="hover:text-amber-500 transition"><i class="fa-brands fa-whatsapp text-base"></i></a>
+<footer class="border-t border-slate-800 bg-slate-900/70 mt-12 py-8 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+        <div class="flex items-center gap-3">
+            <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="C&C ESPORTE" class="h-8 w-auto">
+            <span><strong class="text-slate-200">C&C ESPORTE</strong> • Mantos Importados Padrão Tailandês 1.1</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <span><i class="fa-brands fa-pix text-emerald-400 mr-1"></i> Pix</span>
+            <span><i class="fa-solid fa-credit-card text-amber-400 mr-1"></i> Cartão até 12x (PagSeguro)</span>
+            <a href="https://wa.me/5561996058827" target="_blank" class="text-emerald-400 hover:underline font-bold">
+                <i class="fa-brands fa-whatsapp mr-1"></i> Atendimento
+            </a>
         </div>
     </div>
 </footer>
+
+<!-- GAVETA LATERAL DA SACOLA DE COMPRAS -->
+<div id="drawerCarrinho" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden justify-end">
+    <div class="bg-slate-900 border-l border-slate-800 w-full max-w-md h-full flex flex-col justify-between p-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+            <h3 class="text-base font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-bag-shopping text-amber-500"></i> Sua Sacola
+            </h3>
+            <button type="button" onclick="fecharCarrinho()" class="text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="listaItensCarrinho" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+
+        <div class="border-t border-slate-800 pt-4 space-y-3">
+            <!-- FORMA DE PAGAMENTO -->
+            <div class="space-y-1">
+                <label for="formaPagamentoSacola" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Como deseja pagar?
+                </label>
+                <select id="formaPagamentoSacola"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-100 font-semibold outline-none focus:border-amber-500">
+                    <option value="Pix (À vista)">Pix (À vista)</option>
+                    <option value="Cartão de Crédito (Link PagSeguro - até 12x)">Cartão de Crédito (Link PagSeguro - até 12x)</option>
+                    <option value="Cartão de Débito (Link PagSeguro)">Cartão de Débito (Link PagSeguro)</option>
+                </select>
+            </div>
+
+            <div class="flex justify-between items-center text-sm font-black pt-1">
+                <span class="text-slate-300">Total do Pedido:</span>
+                <span id="totalCarrinho" class="text-amber-400 text-lg">R$ 0,00</span>
+            </div>
+
+            <button type="button" onclick="finalizarPedidoWhatsApp()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                <i class="fa-brands fa-whatsapp text-base"></i> Finalizar Pedido no WhatsApp
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const WHATSAPP_LOJA = "5561996058827";
+    let slideAtual = 0;
+
+    function mudarSlide(direcao) {
+        const slides = document.querySelectorAll('.slide-banner');
+        if (slides.length === 0) return;
+
+        slides[slideAtual].classList.add('hidden');
+        slides[slideAtual].classList.remove('block');
+
+        slideAtual = (slideAtual + direcao + slides.length) % slides.length;
+
+        const ativo = slides[slideAtual];
+        ativo.classList.remove('hidden');
+        ativo.classList.add('block');
+
+        const barra = document.getElementById('barraTituloBanner');
+        const tituloEl = document.getElementById('tituloBannerAbaixo');
+        const cupomEl = document.getElementById('badgeCupomBanner');
+
+        if (tituloEl) tituloEl.textContent = ativo.getAttribute('data-titulo') || '';
+        if (barra) barra.setAttribute('href', ativo.getAttribute('data-link') || '#vitrineMantos');
+        if (cupomEl) {
+            const cupom = ativo.getAttribute('data-cupom');
+            cupomEl.textContent = cupom ? `CUPOM: ${cupom}` : '';
+            cupomEl.classList.toggle('hidden', !cupom);
+        }
+    }
+
+    function obterCarrinho() {
+        return JSON.parse(localStorage.getItem('cc_esporte_sacola') || '[]');
+    }
+
+    function salvarCarrinho(itens) {
+        localStorage.setItem('cc_esporte_sacola', JSON.stringify(itens));
+        atualizarInterfaceCarrinho();
+    }
+
+    function removerItemCarrinho(index) {
+        const sacola = obterCarrinho();
+        sacola.splice(index, 1);
+        salvarCarrinho(sacola);
+    }
+
+    function atualizarInterfaceCarrinho() {
+        const sacola = obterCarrinho();
+        document.getElementById('badgeCarrinho').textContent = sacola.length;
+
+        const container = document.getElementById('listaItensCarrinho');
+        container.innerHTML = '';
+
+        if (sacola.length === 0) {
+            container.innerHTML = '<p class="text-xs text-slate-500 text-center py-10">Sua sacola está vazia.</p>';
+            document.getElementById('totalCarrinho').textContent = 'R$ 0,00';
+            return;
+        }
+
+        let total = 0;
+        sacola.forEach((item, idx) => {
+            total += item.preco;
+
+            const detalhesExtra = [item.categoria, item.uniforme, item.temporada]
+                .filter(v => v && v.trim() !== '')
+                .join(' • ');
+
+            container.innerHTML += `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex gap-3 items-center">
+                    <img src="${item.imagem || '/images/logo.png'}" class="w-14 h-14 object-contain rounded-lg bg-slate-900 p-1">
+                    <div class="flex-1 text-xs">
+                        <p class="font-bold text-slate-100">${item.nome}</p>
+                        ${detalhesExtra ? `<p class="text-[10px] text-sky-400 font-semibold">${detalhesExtra}</p>` : ''}
+                        <p class="text-[11px] text-slate-400">Tam: <strong class="text-amber-400">${item.tamanho}</strong> • ${item.modelo}</p>
+                        <p class="text-[10px] text-slate-500">${item.personalizacao}</p>
+                        <p class="font-black text-amber-400 mt-1">R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+                    </div>
+                    <button type="button" onclick="removerItemCarrinho(${idx})" class="text-slate-500 hover:text-rose-500 p-1">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById('totalCarrinho').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+    }
+
+    function abrirCarrinho() {
+        atualizarInterfaceCarrinho();
+        const drawer = document.getElementById('drawerCarrinho');
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+    }
+
+    function fecharCarrinho() {
+        const drawer = document.getElementById('drawerCarrinho');
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+    }
+
+    function finalizarPedidoWhatsApp() {
+        const sacola = obterCarrinho();
+        if (sacola.length === 0) return;
+
+        const formaPagamento = document.getElementById('formaPagamentoSacola')?.value || 'Pix (À vista)';
+
+        let texto = "Olá! Gostaria de finalizar meu pedido na *C&C ESPORTE*:\n\n";
+        let total = 0;
+
+        sacola.forEach((item, i) => {
+            total += item.preco;
+
+            const linhaEspecificacao = [
+                item.categoria ? `Categoria: ${item.categoria}` : '',
+                item.uniforme ? `Uniforme: ${item.uniforme}` : '',
+                item.temporada ? `Temp: ${item.temporada}` : ''
+            ].filter(Boolean).join(' | ');
+
+            texto += `*${i + 1}. ${item.nome}*\n`;
+            if (linhaEspecificacao) {
+                texto += `   • ${linhaEspecificacao}\n`;
+            }
+            texto += `   • Tamanho: ${item.tamanho} | Versão: ${item.modelo}\n`;
+            texto += `   • Personalização: ${item.personalizacao}\n`;
+            texto += `   • Valor: R$ ${item.preco.toFixed(2).replace('.', ',')}\n\n`;
+        });
+
+        texto += `*Forma de Pagamento:* ${formaPagamento}\n`;
+        texto += `*Total: R$ ${total.toFixed(2).replace('.', ',')}*`;
+
+        window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${encodeURIComponent(texto)}`, '_blank');
+
+        localStorage.removeItem('cc_esporte_sacola');
+        atualizarInterfaceCarrinho();
+        fecharCarrinho();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        atualizarInterfaceCarrinho();
+        setInterval(() => mudarSlide(1), 6000);
+    });
+</script>
 
 </body>
 </html>
